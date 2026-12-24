@@ -1,0 +1,782 @@
+name: Build, Test & Release Maktabatuna Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type (debug or release)'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+      publish_release:
+        description: 'Publish GitHub Release after ALL quality gates pass'
+        required: false
+        default: false
+        type: boolean
+      run_emulator_tests:
+        description: 'Run Android Emulator x86_64 integration tests (auto-enabled on tags/releases)'
+        required: false
+        default: true
+        type: boolean
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'public/maktabatuna.modular.html'
+      - 'public/maktabatuna/**'
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/build-android-apk.yml'
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+    paths:
+      - 'public/maktabatuna.modular.html'
+      - 'public/maktabatuna/**'
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/build-android-apk.yml'
+
+# Least privilege globally; write permission is isolated strictly to the release job.
+permissions:
+  contents: read
+
+concurrency:
+  group: maktabatuna-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  JAVA_VERSION: '21'
+  ANDROID_COMPILE_SDK: '35'
+  ANDROID_BUILD_TOOLS: '35.0.0'
+  ANDROID_NDK_VERSION: '28.0.13004108'
+  ANDROID_CMAKE_VERSION: '3.22.1'
+  EMULATOR_API_LEVEL: '34'
+  CCACHE_MAXSIZE: '1G'
+  CI_GRADLE_JVMARGS: '-Xmx2048m -Dfile.encoding=UTF-8'
+
+jobs:
+  # ===========================================================================
+  # Gate 1: Fast-fail verification (CATT + TS/JS + 54 Tools + 8 AI Branches + JVM)
+  # ===========================================================================
+  verify:
+    name: Gate 1 — Tests, CATT, 54 Tools & JVM Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version_name: ${{ steps.meta.outputs.version_name }}
+      build_type: ${{ steps.meta.outputs.build_type }}
+      artifact_name: ${{ steps.meta.outputs.artifact_name }}
+      run_emulator: ${{ steps.meta.outputs.run_emulator }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve build metadata & gate policy
+        id: meta
+        run: |
+          set -euo pipefail
+          VER=$(grep -oE 'versionName\s+"[^"]+"' android/app/build.gradle | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ "${{ inputs.build_type }}" = "release" ] || [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            BT="release"
+            EMU="true"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            BT="debug"
+            EMU="${{ inputs.run_emulator_tests }}"
+          else
+            BT="debug"
+            EMU="true"
+          fi
+          echo "version_name=${VER:-1.0.0}" >> "$GITHUB_OUTPUT"
+          echo "build_type=${BT}" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=maktabatuna-android-${BT}-${VER:-1.0.0}" >> "$GITHUB_OUTPUT"
+          echo "run_emulator=${EMU}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'bun.lock', 'package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Cache verified CATT ONNX models
+        uses: actions/cache@v4
+        with:
+          path: public/maktabatuna/tts/catt/*.onnx
+          key: catt-onnx-${{ hashFiles('public/maktabatuna/tts/manifest.json') }}
+
+      - name: Restore & verify official CATT ONNX models (SHA-256)
+        run: node scripts/restore-catt-models.mjs
+
+      - name: Run ALL TypeScript, JS, 54-Tool, 8-AI-Branch & Doc/OCR Eval suites
+        run: |
+          set -euo pipefail
+          npx --yes tsx --test scripts/*.test.ts
+          node tests/arabic-doc-eval.mjs
+          node --test tests/formats-and-archives.test.mjs tests/ocr-coordinator.test.mjs
+
+      - name: Vite production build & TypeScript check
+        run: |
+          npm run build
+          npm run lint
+
+      - name: Prepare clean Android web bundle & verify 11/11 TTS SHA-256
+        run: node scripts/prepare-android-web.mjs
+
+      - name: Setup JDK 21 & Gradle (for pure JVM unit tests)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Gradle cache (open-source basic provider)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Run Android pure JVM unit tests (OcrCoreLogicTest)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest -Dorg.gradle.jvmargs="${CI_GRADLE_JVMARGS}" --max-workers=2 --no-daemon
+
+  # ===========================================================================
+  # Gate 2: Real Browser E2E (Playwright + Chromium + Real CATT/TTS WASM)
+  # ===========================================================================
+  browser-wasm-e2e:
+    name: Gate 2 — Playwright Chromium & Real CATT/TTS WASM
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'bun.lock', 'package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Install Playwright Chromium (isolated, not added to package.json)
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Cache & verify official CATT ONNX models
+        uses: actions/cache@v4
+        with:
+          path: public/maktabatuna/tts/catt/*.onnx
+          key: catt-onnx-${{ hashFiles('public/maktabatuna/tts/manifest.json') }}
+
+      - name: Restore & verify CATT ONNX models (SHA-256)
+        run: node scripts/restore-catt-models.mjs
+
+      - name: Build clean android-web bundle
+        run: node scripts/prepare-android-web.mjs
+
+      - name: Run Playwright E2E (UI + 54 Tools + 8 AI Branches + REAL CATT/TTS WASM + IDB Reload)
+        run: node scripts/e2e-browser-wasm.mjs
+
+  # ===========================================================================
+  # Gate 3: Production Android Build (ARM64 ONLY, Release Hardened, 16KB Gate)
+  # ===========================================================================
+  build-release-arm64:
+    name: Gate 3 — Build & Verify Production ARM64 (${{ needs.verify.outputs.build_type }})
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reclaim runner disk space (keep Android SDK)
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+          df -h /
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache & install npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'bun.lock', 'package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Setup JDK 21 & Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Gradle cache (basic)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Setup Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+
+      - name: Ensure Android SDK 35, NDK r28 & CMake 3.22.1
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          NEED=()
+          [ -d "$SDK/platforms/android-${ANDROID_COMPILE_SDK}" ] || NEED+=("platforms;android-${ANDROID_COMPILE_SDK}")
+          [ -d "$SDK/build-tools/${ANDROID_BUILD_TOOLS}" ] || NEED+=("build-tools;${ANDROID_BUILD_TOOLS}")
+          [ -f "$SDK/ndk/${ANDROID_NDK_VERSION}/source.properties" ] || NEED+=("ndk;${ANDROID_NDK_VERSION}")
+          [ -x "$SDK/cmake/${ANDROID_CMAKE_VERSION}/bin/cmake" ] || NEED+=("cmake;${ANDROID_CMAKE_VERSION}")
+          if [ ${#NEED[@]} -gt 0 ]; then
+            ANSWERS="$(mktemp)"
+            trap 'rm -f "$ANSWERS"' EXIT
+            printf 'y\n%.0s' {1..100} > "$ANSWERS"
+            sdkmanager --sdk_root="$SDK" --licenses < "$ANSWERS"
+            sdkmanager --sdk_root="$SDK" "${NEED[@]}" < "$ANSWERS"
+          fi
+          NDK_DIR="$SDK/ndk/${ANDROID_NDK_VERSION}"
+          NDK_PROPS="$NDK_DIR/source.properties"
+          if [ ! -d "$NDK_DIR" ] || [ ! -f "$NDK_PROPS" ]; then
+            echo "ERROR: Android NDK directory or source.properties missing at $NDK_DIR" >&2
+            exit 1
+          fi
+          INSTALLED_NDK_REV="$(awk -F= '/^[[:space:]]*Pkg\.Revision[[:space:]]*=/{gsub(/[[:space:]\r]/, "", $2); print $2; exit}' "$NDK_PROPS")"
+          if [ "$INSTALLED_NDK_REV" != "${ANDROID_NDK_VERSION}" ]; then
+            echo "ERROR: Expected NDK Pkg.Revision=${ANDROID_NDK_VERSION}, found '${INSTALLED_NDK_REV:-<missing>}' in $NDK_PROPS" >&2
+            exit 1
+          fi
+          for req_tool in \
+            "$NDK_DIR/build/cmake/android.toolchain.cmake" \
+            "$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" \
+            "$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" \
+            "$SDK/cmake/${ANDROID_CMAKE_VERSION}/bin/cmake"; do
+            if [ ! -e "$req_tool" ]; then
+              echo "ERROR: Required NDK/CMake tool missing: $req_tool" >&2
+              exit 1
+            fi
+          done
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "Verified Android NDK: $NDK_DIR (Pkg.Revision=$INSTALLED_NDK_REV) and CMake ${ANDROID_CMAKE_VERSION}"
+
+      - name: Setup ccache (1G cap)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ccache binutils
+          mkdir -p "$HOME/.ccache"
+          ccache -M "$CCACHE_MAXSIZE"
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+
+      - name: Restore ccache (ARM64)
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-arm64-${{ env.ANDROID_NDK_VERSION }}-${{ hashFiles('android/app/src/main/cpp/CMakeLists.txt', 'android/app/src/main/cpp/maktabatuna_llama_jni.cpp', 'android/app/src/main/cpp/llama-source.json') }}
+          restore-keys: |
+            ccache-arm64-${{ env.ANDROID_NDK_VERSION }}-
+
+      - name: Cache & verify pinned llama.cpp source (v1.2.0 MIT)
+        uses: actions/cache@v4
+        with:
+          path: android/app/src/main/cpp/vendor/llama.cpp
+          key: llama-src-${{ hashFiles('android/app/src/main/cpp/llama-source.json') }}
+
+      - name: Fetch & verify llama.cpp source & 23 JNI API symbols
+        run: npm run llama:fetch && npm run llama:verify
+
+      - name: Cache & verify official CATT ONNX models
+        uses: actions/cache@v4
+        with:
+          path: public/maktabatuna/tts/catt/*.onnx
+          key: catt-onnx-${{ hashFiles('public/maktabatuna/tts/manifest.json') }}
+
+      - name: Restore & verify CATT ONNX models (SHA-256)
+        run: node scripts/restore-catt-models.mjs
+
+      - name: Prepare clean android-web & sync Capacitor
+        run: |
+          set -euo pipefail
+          node scripts/prepare-android-web.mjs
+          npx cap sync android
+          node scripts/prepare-android-web.mjs --verify-android
+          MAKTABATUNA_VERIFY_ANDROID_ASSETS=1 npx --yes tsx --test --test-name-pattern="android assets" scripts/maktabatuna-android-bridge.test.ts
+          chmod +x android/gradlew
+          npm run android:doctor
+
+      - name: Build Debug ARM64 APK (when build_type != release)
+        if: needs.verify.outputs.build_type != 'release'
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug \
+            -PenableLlamaNative=true \
+            -PllamaNdkVersion="${ANDROID_NDK_VERSION}" \
+            -Dorg.gradle.jvmargs="${CI_GRADLE_JVMARGS}" \
+            --max-workers=2 \
+            --no-daemon
+
+      - name: Validate ALL 4 release signing secrets & decode Keystore
+        if: needs.verify.outputs.build_type == 'release'
+        env:
+          KEYSTORE_B64: ${{ secrets.MAKTABATUNA_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.MAKTABATUNA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MAKTABATUNA_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.MAKTABATUNA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for var in KEYSTORE_B64 KEYSTORE_PASS KEY_ALIAS KEY_PASS; do
+            if [ -z "${!var}" ]; then
+              echo "ERROR: Missing required release signing secret ($var)"
+              exit 1
+            fi
+          done
+          echo "$KEYSTORE_B64" | base64 -d > android/app/maktabatuna-release.jks
+
+      - name: Build Signed Release ARM64 APK & AAB
+        if: needs.verify.outputs.build_type == 'release'
+        working-directory: android
+        env:
+          MAKTABATUNA_KEYSTORE_PATH: maktabatuna-release.jks
+          MAKTABATUNA_KEYSTORE_PASSWORD: ${{ secrets.MAKTABATUNA_KEYSTORE_PASSWORD }}
+          MAKTABATUNA_KEY_ALIAS: ${{ secrets.MAKTABATUNA_KEY_ALIAS }}
+          MAKTABATUNA_KEY_PASSWORD: ${{ secrets.MAKTABATUNA_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease bundleRelease \
+            -PenableLlamaNative=true \
+            -PllamaNdkVersion="${ANDROID_NDK_VERSION}" \
+            -Dorg.gradle.jvmargs="${CI_GRADLE_JVMARGS}" \
+            --max-workers=2 \
+            --no-daemon
+
+      - name: Always delete temporary keystore
+        if: always()
+        run: rm -f android/app/maktabatuna-release.jks
+
+      - name: Strict Production APK Integrity, ABI, 16KB ELF, Hardening & Signature Gate
+        run: |
+          set -euo pipefail
+          if [ "${{ needs.verify.outputs.build_type }}" = "release" ]; then
+            APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+            EXTRA_FLAGS="--release-checks --require-signature"
+          else
+            APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+            EXTRA_FLAGS=""
+          fi
+          if [ ! -f "$APK_PATH" ]; then
+            echo "ERROR: Expected APK not found at $APK_PATH"
+            ls -la android/app/build/outputs/apk/ android/app/build/outputs/apk/* 2>&1 || true
+            exit 1
+          fi
+          ls -lh "$APK_PATH"
+          sha256sum "$APK_PATH" | tee android-apk-sha256.txt
+
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          AAPT2=$(find "$SDK/build-tools" -name aapt2 | sort -V | tail -n 1)
+          "$AAPT2" dump badging "$APK_PATH" | grep -E "package:|sdkVersion:|targetSdkVersion:|application-label:|native-code:|application-debuggable" | tee android-apk-report.txt
+
+          # shellcheck disable=SC2086
+          node scripts/verify-apk-16k.mjs "$APK_PATH" $EXTRA_FLAGS | tee -a android-apk-report.txt
+
+      - name: Generate truthful app-release.json metadata
+        env:
+          MAKTABATUNA_RELEASE_URL: ${{ vars.MAKTABATUNA_RELEASE_URL }}
+          MAKTABATUNA_RELEASE_PAGE: ${{ vars.MAKTABATUNA_RELEASE_PAGE }}
+        run: node scripts/android-release.mjs
+
+      - name: Upload Production ARM64 Artifact (5-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.verify.outputs.artifact_name }}
+          retention-days: 5
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/*/*.apk
+            android/app/build/outputs/bundle/*/*.aab
+            public/maktabatuna/app-release.json
+            android-apk-sha256.txt
+            android-apk-report.txt
+
+  # ===========================================================================
+  # Gate 4: Build Temporary x86_64 Test APK + AndroidTest APK (NEVER PUBLISHED)
+  # ===========================================================================
+  build-test-x86_64:
+    name: Gate 4 — Build Temporary x86_64 Test APKs (Emulator Only)
+    needs: verify
+    if: needs.verify.outputs.run_emulator == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reclaim runner disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache & install npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'bun.lock', 'package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Setup JDK 21, Gradle & Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Gradle cache (basic)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Setup Android SDK tools
+        uses: android-actions/setup-android@v4
+
+      - name: Ensure SDK 35, NDK r28 & CMake 3.22.1
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          NEED=()
+          [ -d "$SDK/platforms/android-${ANDROID_COMPILE_SDK}" ] || NEED+=("platforms;android-${ANDROID_COMPILE_SDK}")
+          [ -d "$SDK/build-tools/${ANDROID_BUILD_TOOLS}" ] || NEED+=("build-tools;${ANDROID_BUILD_TOOLS}")
+          [ -f "$SDK/ndk/${ANDROID_NDK_VERSION}/source.properties" ] || NEED+=("ndk;${ANDROID_NDK_VERSION}")
+          [ -x "$SDK/cmake/${ANDROID_CMAKE_VERSION}/bin/cmake" ] || NEED+=("cmake;${ANDROID_CMAKE_VERSION}")
+          if [ ${#NEED[@]} -gt 0 ]; then
+            ANSWERS="$(mktemp)"
+            trap 'rm -f "$ANSWERS"' EXIT
+            printf 'y\n%.0s' {1..100} > "$ANSWERS"
+            sdkmanager --sdk_root="$SDK" --licenses < "$ANSWERS"
+            sdkmanager --sdk_root="$SDK" "${NEED[@]}" < "$ANSWERS"
+          fi
+          NDK_DIR="$SDK/ndk/${ANDROID_NDK_VERSION}"
+          NDK_PROPS="$NDK_DIR/source.properties"
+          if [ ! -d "$NDK_DIR" ] || [ ! -f "$NDK_PROPS" ]; then
+            echo "ERROR: Android NDK directory or source.properties missing at $NDK_DIR" >&2
+            exit 1
+          fi
+          INSTALLED_NDK_REV="$(awk -F= '/^[[:space:]]*Pkg\.Revision[[:space:]]*=/{gsub(/[[:space:]\r]/, "", $2); print $2; exit}' "$NDK_PROPS")"
+          if [ "$INSTALLED_NDK_REV" != "${ANDROID_NDK_VERSION}" ]; then
+            echo "ERROR: Expected NDK Pkg.Revision=${ANDROID_NDK_VERSION}, found '${INSTALLED_NDK_REV:-<missing>}' in $NDK_PROPS" >&2
+            exit 1
+          fi
+          for req_tool in \
+            "$NDK_DIR/build/cmake/android.toolchain.cmake" \
+            "$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" \
+            "$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" \
+            "$SDK/cmake/${ANDROID_CMAKE_VERSION}/bin/cmake"; do
+            if [ ! -e "$req_tool" ]; then
+              echo "ERROR: Required NDK/CMake tool missing: $req_tool" >&2
+              exit 1
+            fi
+          done
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "Verified Android NDK: $NDK_DIR (Pkg.Revision=$INSTALLED_NDK_REV) and CMake ${ANDROID_CMAKE_VERSION}"
+
+      - name: Setup ccache (x86_64, 1G cap)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ccache binutils
+          mkdir -p "$HOME/.ccache"
+          ccache -M "$CCACHE_MAXSIZE"
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+
+      - name: Restore ccache (x86_64)
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-x86_64-${{ env.ANDROID_NDK_VERSION }}-${{ hashFiles('android/app/src/main/cpp/CMakeLists.txt', 'android/app/src/main/cpp/maktabatuna_llama_jni.cpp', 'android/app/src/main/cpp/llama-source.json') }}
+          restore-keys: |
+            ccache-x86_64-${{ env.ANDROID_NDK_VERSION }}-
+
+      - name: Cache & fetch pinned llama.cpp source
+        uses: actions/cache@v4
+        with:
+          path: android/app/src/main/cpp/vendor/llama.cpp
+          key: llama-src-${{ hashFiles('android/app/src/main/cpp/llama-source.json') }}
+
+      - name: Fetch & verify llama.cpp source
+        run: npm run llama:fetch && npm run llama:verify
+
+      - name: Cache & restore CATT ONNX models
+        uses: actions/cache@v4
+        with:
+          path: public/maktabatuna/tts/catt/*.onnx
+          key: catt-onnx-${{ hashFiles('public/maktabatuna/tts/manifest.json') }}
+
+      - name: Restore & verify CATT ONNX models (SHA-256)
+        run: node scripts/restore-catt-models.mjs
+
+      - name: Prepare android-web & sync Capacitor
+        run: |
+          set -euo pipefail
+          node scripts/prepare-android-web.mjs
+          npx cap sync android
+          node scripts/prepare-android-web.mjs --verify-android
+          MAKTABATUNA_VERIFY_ANDROID_ASSETS=1 npx --yes tsx --test --test-name-pattern="android assets" scripts/maktabatuna-android-bridge.test.ts
+          chmod +x android/gradlew
+
+      - name: Build Debug Test APK (arm64-v8a + x86_64) & AndroidTest APK
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug assembleDebugAndroidTest \
+            -PenableLlamaNative=true \
+            -PincludeX86_64=true \
+            -PllamaNdkVersion="${ANDROID_NDK_VERSION}" \
+            -Dorg.gradle.jvmargs="${CI_GRADLE_JVMARGS}" \
+            --max-workers=2 \
+            --no-daemon
+
+      - name: Verify x86_64 test APK contains libmaktabatuna_llama.so (x86_64)
+        run: |
+          node scripts/verify-apk-16k.mjs android/app/build/outputs/apk/debug/app-debug.apk --skip-zipalign
+
+      - name: Upload temporary emulator test APKs (1-day retention, never released)
+        uses: actions/upload-artifact@v4
+        with:
+          name: temp-emulator-test-apks-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+
+  # ===========================================================================
+  # Gate 5: Real Android Emulator x86_64 (OCR + llama.cpp GGUF + Plugins + CDP)
+  # ===========================================================================
+  emulator-integration:
+    name: Gate 5 — Emulator x86_64 (OCR, llama.cpp GGUF, Plugins & Persistence)
+    needs: [ verify, build-test-x86_64 ]
+    if: needs.verify.outputs.run_emulator == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download temporary emulator test APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: temp-emulator-test-apks-${{ github.run_id }}
+          path: test-apks
+
+      - name: Cache tiny verified CI GGUF test model (stories15M-q4_0.gguf, MIT)
+        uses: actions/cache@v4
+        with:
+          path: .ci-test-models/stories15M-q4_0.gguf
+          key: ci-gguf-stories15m-q4_0-6151b1929d7f
+
+      - name: Fetch & SHA-256 verify tiny CI GGUF test model (outside APK)
+        run: node scripts/fetch-test-gguf.mjs
+
+      - name: Enable KVM group permissions for hardware-accelerated emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Boot Android Emulator x86_64 & run REAL engine + plugin + CDP persistence tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.EMULATOR_API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            APP_APK="test-apks/android/app/build/outputs/apk/debug/app-debug.apk"
+            TEST_APK="test-apks/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+            adb install -r -t "$APP_APK"
+            adb install -r -t "$TEST_APK"
+            adb push .ci-test-models/stories15M-q4_0.gguf /data/local/tmp/maktabatuna-test.gguf
+
+            echo "=== Running AndroidX Instrumentation Suite (Launch + OCR + llama.cpp GGUF + SAF/DB/TTS) ==="
+            adb shell am instrument -w -r \
+              -e testGgufPath /data/local/tmp/maktabatuna-test.gguf \
+              -e requireGgufModel true \
+              com.maktabatuna.app.test/androidx.test.runner.AndroidJUnitRunner | tee instrumentation.log
+            grep -q "OK (" instrumentation.log
+
+            echo "=== Running WebView CDP + am force-stop Persistence E2E ==="
+            node scripts/e2e-emulator-cdp.mjs
+
+  # ===========================================================================
+  # Gate 6: Mandatory Final Quality Gate (BLOCKS Release on ANY critical failure)
+  # ===========================================================================
+  final-gate:
+    name: Gate 6 — Final Release Approval Gate
+    if: always()
+    needs: [ verify, browser-wasm-e2e, build-release-arm64, build-test-x86_64, emulator-integration ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enforce all critical quality gates
+        run: |
+          set -euo pipefail
+          echo "verify=${{ needs.verify.result }}"
+          echo "browser-wasm-e2e=${{ needs.browser-wasm-e2e.result }}"
+          echo "build-release-arm64=${{ needs.build-release-arm64.result }}"
+          echo "build-test-x86_64=${{ needs.build-test-x86_64.result }}"
+          echo "emulator-integration=${{ needs.emulator-integration.result }}"
+
+          for name_val in \
+            "verify:${{ needs.verify.result }}" \
+            "browser-wasm-e2e:${{ needs.browser-wasm-e2e.result }}" \
+            "build-release-arm64:${{ needs.build-release-arm64.result }}"; do
+            NAME="${name_val%%:*}"
+            VAL="${name_val#*:}"
+            if [ "$VAL" != "success" ]; then
+              echo "BLOCKED: Critical gate '$NAME' did not succeed (result=$VAL)."
+              exit 1
+            fi
+          done
+
+          if [ "${{ needs.verify.outputs.run_emulator }}" = "true" ]; then
+            for name_val in \
+              "build-test-x86_64:${{ needs.build-test-x86_64.result }}" \
+              "emulator-integration:${{ needs.emulator-integration.result }}"; do
+              NAME="${name_val%%:*}"
+              VAL="${name_val#*:}"
+              if [ "$VAL" != "success" ]; then
+                echo "BLOCKED: Critical emulator gate '$NAME' did not succeed (result=$VAL)."
+                exit 1
+              fi
+            done
+          fi
+
+          echo "ALL CRITICAL GATES PASSED — Release approved."
+
+  # ===========================================================================
+  # Gate 7: Isolated Release Publisher (contents: write ONLY here)
+  # ===========================================================================
+  release:
+    name: Publish Verified ARM64 Release
+    needs: [ verify, build-release-arm64, final-gate ]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      HAS_DIST_TOKEN: ${{ secrets.MAKTABATUNA_DIST_TOKEN != '' }}
+    steps:
+      - name: Download verified ARM64 production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.verify.outputs.artifact_name }}
+          path: dist-release
+
+      - name: Resolve release tag
+        id: tag
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v${{ needs.verify.outputs.version_name }}-${{ github.run_number }}"
+          fi
+          echo "tag_name=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Release to this repository
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag_name }}
+          name: "مكتبتنا Android ${{ steps.tag.outputs.tag_name }}"
+          generate_release_notes: true
+          files: |
+            dist-release/android/app/build/outputs/apk/*/*.apk
+            dist-release/android/app/build/outputs/bundle/*/*.aab
+            dist-release/public/maktabatuna/app-release.json
+            dist-release/android-apk-sha256.txt
+            dist-release/android-apk-report.txt
+
+      - name: Mirror APK release to optional public Releases-only distribution repo
+        if: vars.MAKTABATUNA_DIST_REPO != '' && env.HAS_DIST_TOKEN == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ vars.MAKTABATUNA_DIST_REPO }}
+          token: ${{ secrets.MAKTABATUNA_DIST_TOKEN }}
+          tag_name: ${{ steps.tag.outputs.tag_name }}
+          name: "مكتبتنا Android ${{ steps.tag.outputs.tag_name }}"
+          make_latest: 'true'
+          files: |
+            dist-release/android/app/build/outputs/apk/*/*.apk
+            dist-release/public/maktabatuna/app-release.json
+            dist-release/android-apk-sha256.txt
+            dist-release/android-apk-report.txt

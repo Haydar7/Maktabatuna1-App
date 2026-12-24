@@ -1,0 +1,347 @@
+{
+  "name": "arabic-ocr-nano",
+  "version": "v0.3",
+  "pinnedTag": "v0.3",
+  "sources": {
+    "huggingface": "https://huggingface.co/ahmadsy/arabic-ocr-nano/tree/v0.3",
+    "huggingfaceCommit": "97a3e5406edc0227eb425f3b02ff630fc7657a33",
+    "github": "https://github.com/ahmadmhmdsy/arabic-ocr-nano/tree/v0.3",
+    "githubCommit": "c21b5b10b1f4ad70ec514b5aab9fcda9fcd746d9"
+  },
+  "downloadedAt": "2026-12-23T04:31:31.204Z",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "source": "huggingface@v0.3",
+      "size": 1519,
+      "expectedSize": 1519,
+      "sizeMatch": true,
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "CITATION.cff",
+      "source": "huggingface@v0.3",
+      "size": 436,
+      "expectedSize": 436,
+      "sizeMatch": true,
+      "sha256": "f6f9cca3614f15a501cd119e5e44561360673ab24ad2cf98fd7ccdf0bcba7a71",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "LICENSE",
+      "source": "huggingface@v0.3",
+      "size": 1495,
+      "expectedSize": 1495,
+      "sizeMatch": true,
+      "sha256": "6513e47ed8fe44ccd15eaee94056763a1af589308fd79767211d04b1a78ad214",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "LICENSE-WEIGHTS.md",
+      "source": "huggingface@v0.3",
+      "size": 927,
+      "expectedSize": 927,
+      "sizeMatch": true,
+      "sha256": "b7e8858cadd2aed449e72cb3f10e7571e62117022545b675e2a1049da64dceee",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "NOTICE.md",
+      "source": "huggingface@v0.3",
+      "size": 2226,
+      "expectedSize": 2226,
+      "sizeMatch": true,
+      "sha256": "63a0759bdaa236a5fae2f499befc5f50a825de6e30901bf776568ec70d6d6109",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "README.ar.md",
+      "source": "huggingface@v0.3",
+      "size": 5948,
+      "expectedSize": 5948,
+      "sizeMatch": true,
+      "sha256": "5fbcbcbf788f49e16cff63ce98733ea4819c96e0165b4150d24cad9064a5701e",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "README.md",
+      "source": "huggingface@v0.3",
+      "size": 19426,
+      "expectedSize": 19426,
+      "sizeMatch": true,
+      "sha256": "2d6f510d2a0c567e12faaf027e351e09e900276a12e6e4134c50141625559c9a",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/__init__.py",
+      "source": "huggingface@v0.3",
+      "size": 262,
+      "expectedSize": 262,
+      "sizeMatch": true,
+      "sha256": "20e8612fa428fb3e0b2d5a6b6f4c00431c1d9d920e5e376a4b9720b8c3fae4f2",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/__main__.py",
+      "source": "huggingface@v0.3",
+      "size": 36,
+      "expectedSize": 36,
+      "sizeMatch": true,
+      "sha256": "ca4c386c38d17305d4482fe8db06eeda5178d391ccdb5e28e998b397beb0ba7f",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/augment.py",
+      "source": "huggingface@v0.3",
+      "size": 2999,
+      "expectedSize": 2999,
+      "sizeMatch": true,
+      "sha256": "dc9243f054163970cf5e1c76f57fc114ce1ed0f86bdd01787cb7105e5f06291c",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/charset.py",
+      "source": "huggingface@v0.3",
+      "size": 8537,
+      "expectedSize": 8537,
+      "sizeMatch": true,
+      "sha256": "8d6a1ba9af69fd8a173249ca11b7b1c95778f9abfd12265dfa1f963202d46297",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/det_train.py",
+      "source": "huggingface@v0.3",
+      "size": 11206,
+      "expectedSize": 11206,
+      "sizeMatch": true,
+      "sha256": "b4a6d6ba5485fb2fa35a29a0c89bae1d36923d85a9d8a445532d6098ae98937c",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/detector.py",
+      "source": "huggingface@v0.3",
+      "size": 11364,
+      "expectedSize": 11364,
+      "sizeMatch": true,
+      "sha256": "651cfe9420a4eef80a5fc682958009d77d753e47bfa1d4cae535fff97898fb58",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/finetune.py",
+      "source": "huggingface@v0.3",
+      "size": 8176,
+      "expectedSize": 8176,
+      "sizeMatch": true,
+      "sha256": "80203b6b15ae7442c7af782db86cf8c40707b5268484852d0534de53c4511063",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/lineseg.py",
+      "source": "huggingface@v0.3",
+      "size": 2646,
+      "expectedSize": 2646,
+      "sizeMatch": true,
+      "sha256": "00dbc477e7a9bc433f467e6b6d635bebcc791e987a6d673df552040890204a87",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/lmbeam.py",
+      "source": "huggingface@v0.3",
+      "size": 8336,
+      "expectedSize": 8336,
+      "sizeMatch": true,
+      "sha256": "96eead46f333c76de73b4651db314a3323be748fc9c2785e4cbc6f399420eb0b",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/lmbeam_np.py",
+      "source": "huggingface@v0.3",
+      "size": 6754,
+      "expectedSize": 6754,
+      "sizeMatch": true,
+      "sha256": "551359ba813b0a1b1ac2f36fc49b23a0af8f16af2871e055d38f5b81b0d8b508",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/pipeline.py",
+      "source": "huggingface@v0.3",
+      "size": 21391,
+      "expectedSize": 21391,
+      "sizeMatch": true,
+      "sha256": "44878a2e2a32ff943f96dea4fd6659cbbcf6111b602bd1822d079d616b495aba",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/recognizer.py",
+      "source": "huggingface@v0.3",
+      "size": 8834,
+      "expectedSize": 8834,
+      "sizeMatch": true,
+      "sha256": "687ed2213a459020c313856a019eac1ed9a82f51652280be23fa05d5bfc5b74e",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/tashkeel_labels.py",
+      "source": "huggingface@v0.3",
+      "size": 4077,
+      "expectedSize": 4077,
+      "sizeMatch": true,
+      "sha256": "356b96482af783b18b9954a16b6a7b6baf0b30750542586d4c8545a726102747",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/weights/det.int8.onnx",
+      "source": "huggingface@v0.3",
+      "size": 961773,
+      "expectedSize": 961773,
+      "sizeMatch": true,
+      "sha256": "d00b7007c2aad66b540df1993aca155d86d8205c996d1f66e9a833a7a80af458",
+      "expectedLfsSha256": "d00b7007c2aad66b540df1993aca155d86d8205c996d1f66e9a833a7a80af458",
+      "lfsMatch": true
+    },
+    {
+      "path": "arabic_ocr_nano/weights/det.onnx",
+      "source": "huggingface@v0.3",
+      "size": 3719869,
+      "expectedSize": 3719869,
+      "sizeMatch": true,
+      "sha256": "3e94fd4676dfd9849d24218c6192a51cb5ddc0055899afea92c7bfcd7575a332",
+      "expectedLfsSha256": "3e94fd4676dfd9849d24218c6192a51cb5ddc0055899afea92c7bfcd7575a332",
+      "lfsMatch": true
+    },
+    {
+      "path": "arabic_ocr_nano/weights/det.safetensors",
+      "source": "huggingface@v0.3",
+      "size": 3727704,
+      "expectedSize": 3727704,
+      "sizeMatch": true,
+      "sha256": "9b151844d1b22b16076f8c081d4009c365051e611f0dac0ea636cd083af4aca4",
+      "expectedLfsSha256": "9b151844d1b22b16076f8c081d4009c365051e611f0dac0ea636cd083af4aca4",
+      "lfsMatch": true
+    },
+    {
+      "path": "arabic_ocr_nano/weights/lm.json",
+      "source": "huggingface@v0.3",
+      "size": 71,
+      "expectedSize": 71,
+      "sizeMatch": true,
+      "sha256": "c2c718e9e8272b580fe7fb95681579e89904a4d2885086c5f8cb1355bdbe9ee5",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "arabic_ocr_nano/weights/lm.safetensors",
+      "source": "huggingface@v0.3",
+      "size": 1878808,
+      "expectedSize": 1878808,
+      "sizeMatch": true,
+      "sha256": "58f96dd6749af68342bdb9946727eb39f885bc81eb2619b3ff45cfad2d37f3a7",
+      "expectedLfsSha256": "58f96dd6749af68342bdb9946727eb39f885bc81eb2619b3ff45cfad2d37f3a7",
+      "lfsMatch": true
+    },
+    {
+      "path": "arabic_ocr_nano/weights/rec.int8.onnx",
+      "source": "huggingface@v0.3",
+      "size": 959745,
+      "expectedSize": 959745,
+      "sizeMatch": true,
+      "sha256": "55316dbb9eba1f66e6ac981c079814c11d5efdaa89240d0ea6768dff300da120",
+      "expectedLfsSha256": "55316dbb9eba1f66e6ac981c079814c11d5efdaa89240d0ea6768dff300da120",
+      "lfsMatch": true
+    },
+    {
+      "path": "arabic_ocr_nano/weights/rec.onnx",
+      "source": "huggingface@v0.3",
+      "size": 3736662,
+      "expectedSize": 3736662,
+      "sizeMatch": true,
+      "sha256": "01629a023c0a3431ff0809a5655e906054c3f7982c6a7a478aa852b884ad5d62",
+      "expectedLfsSha256": "01629a023c0a3431ff0809a5655e906054c3f7982c6a7a478aa852b884ad5d62",
+      "lfsMatch": true
+    },
+    {
+      "path": "arabic_ocr_nano/weights/rec.safetensors",
+      "source": "huggingface@v0.3",
+      "size": 3742960,
+      "expectedSize": 3742960,
+      "sizeMatch": true,
+      "sha256": "6f8b208962d2e93d681af45904548f1995d6e7c1dcaf3e25da44852756abd94f",
+      "expectedLfsSha256": "6f8b208962d2e93d681af45904548f1995d6e7c1dcaf3e25da44852756abd94f",
+      "lfsMatch": true
+    },
+    {
+      "path": "arabic_ocr_nano/weights/vocab.json",
+      "source": "huggingface@v0.3",
+      "size": 7620,
+      "expectedSize": 7620,
+      "sizeMatch": true,
+      "sha256": "669a3c3a1126d72f4c51345946fd25f986ef1aa4781755c9aab0f17c6d5745fb",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "example.py",
+      "source": "huggingface@v0.3",
+      "size": 516,
+      "expectedSize": 516,
+      "sizeMatch": true,
+      "sha256": "296a64ecf5c954840444265eb08ffc7ea11a4bfa8e02e6a9521d82f58f446f8e",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "fonts.txt",
+      "source": "huggingface@v0.3",
+      "size": 2654,
+      "expectedSize": 2654,
+      "sizeMatch": true,
+      "sha256": "774d157941b63cc7630220ae170d67aab7d9544a6de041ed9a61a2810def5b38",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": "pyproject.toml",
+      "source": "huggingface@v0.3",
+      "size": 1076,
+      "expectedSize": 1076,
+      "sizeMatch": true,
+      "sha256": "0c67b172a16211a2eb6aa73a69b81c29f59cef68b1c1839e259608aeea95c887",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    },
+    {
+      "path": ".gitignore",
+      "source": "github@v0.3",
+      "size": 44,
+      "expectedSize": 44,
+      "sizeMatch": true,
+      "sha256": "1919c7b88369e147fa2a3fd5c0c667746a1a7834939a95f8574c4c9fb32f1bac",
+      "expectedLfsSha256": null,
+      "lfsMatch": null
+    }
+  ],
+  "allPassed": true,
+  "totalFiles": 33,
+  "totalBytes": 18866097
+}

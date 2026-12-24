@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Test-only DocumentsProvider bundled exclusively in the androidTest APK.
+             NEVER included in Debug or Release production APKs. -->
+        <provider
+            android:name="com.maktabatuna.app.TestDocumentsProvider"
+            android:authorities="com.maktabatuna.app.test.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+    </application>
+</manifest>

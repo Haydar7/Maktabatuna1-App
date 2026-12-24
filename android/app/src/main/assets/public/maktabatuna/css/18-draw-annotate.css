@@ -1,0 +1,406 @@
+/* =====================================================================
+   مجموعة أدوات الرسم والتعليق والتوضيح على صفحات الكتب — «مكتبتنا»
+   تعمل بطبقة Canvas2D مستقلة عالية الدقة (DPR) فوق #pageBody
+   وتحفظ الرسوم والنصوص الحرة والدبابيس والتنسيقات النصية في localStorage
+   ولا تعدّل مخطط IndexedDB (abl-local-library v2) إطلاقاً.
+   ===================================================================== */
+
+#pagerDrawBtn{
+  position:relative;
+}
+#pagerDrawBtn.active,
+body.alb-draw-mode #pagerDrawBtn{
+  color:var(--acc)!important;
+  background:color-mix(in srgb,var(--acc) 14%,transparent)!important;
+}
+
+/* طبقة الرسم أعلى نص الصفحة فقط أثناء وضع الرسم */
+#pageDrawLayer{
+  position:absolute;
+  inset:0;
+  z-index:8;
+  pointer-events:none;
+  overflow:visible;
+}
+#pageDrawCanvas{
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  touch-action:auto;
+}
+body.alb-draw-mode #pageDrawCanvas{
+  pointer-events:auto;
+  touch-action:none;
+  cursor:crosshair;
+}
+body.alb-draw-mode[data-draw-tool="select"] #pageDrawCanvas{
+  pointer-events:none;
+  touch-action:auto;
+  cursor:auto;
+}
+body.alb-draw-mode[data-draw-tool="eraser"] #pageDrawCanvas{
+  cursor:cell;
+}
+body.alb-draw-mode[data-draw-tool="note"] #pageDrawCanvas{
+  cursor:copy;
+}
+body.alb-draw-mode[data-draw-tool="text"] #pageDrawCanvas{
+  cursor:text;
+}
+
+/* دبابيس الملاحظات الحرة والنصوص الحرة فوق الصفحة */
+#pageDrawPins,
+#pageDrawTexts{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:9;
+}
+#pageDrawTexts{
+  z-index:10;
+}
+
+.draw-pin{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  min-width:26px;
+  min-height:26px;
+  height:auto;
+  padding:4px 8px;
+  border-radius:10px;
+  border:1.5px solid #fff;
+  background:var(--pin-color,#d97706);
+  color:#fff;
+  font:700 11px/1.25 var(--alb-ui-body-font,CairoLocal,sans-serif);
+  box-shadow:0 4px 14px rgba(0,0,0,.22);
+  pointer-events:auto;
+  cursor:grab;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  max-width:210px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  touch-action:none;
+  user-select:none;
+}
+.draw-pin:hover{transform:translate(-50%,-54%) scale(1.04)}
+.draw-pin:active{cursor:grabbing}
+.draw-pin.is-selected{
+  box-shadow:0 0 0 2.5px var(--acc),0 6px 18px rgba(0,0,0,.28);
+  z-index:12;
+}
+
+.draw-free-text{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  min-width:36px;
+  max-width:min(280px,72%);
+  padding:4px 8px;
+  border-radius:8px;
+  border:1px dashed transparent;
+  background:color-mix(in srgb,var(--panel,#fff) 72%,transparent);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  color:var(--draw-txt-color,#1f2937);
+  font:700 var(--draw-txt-size,18px)/1.35 CairoLocal,AmiriLocal,sans-serif;
+  white-space:pre-wrap;
+  word-break:break-word;
+  text-align:right;
+  direction:rtl;
+  pointer-events:auto;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+body.alb-draw-mode .draw-free-text{
+  border-color:color-mix(in srgb,var(--draw-txt-color,var(--acc)) 45%,transparent);
+}
+.draw-free-text:active{cursor:grabbing}
+.draw-free-text.is-selected{
+  border:1.5px solid var(--acc);
+  background:color-mix(in srgb,var(--panel,#fff) 92%,transparent);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 22%,transparent),0 6px 18px rgba(0,0,0,.16);
+  z-index:13;
+}
+
+/* شريط أدوات الرسم العائم فوق الشريط السفلي للقارئ */
+#drawToolbar{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%) translateY(14px);
+  bottom:calc(74px + env(safe-area-inset-bottom));
+  z-index:175;
+  width:min(700px,calc(100vw - 16px));
+  max-height:min(48vh,360px);
+  overflow:auto;
+  display:none;
+  flex-direction:column;
+  gap:8px;
+  padding:10px 12px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 95%,transparent);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  color:var(--ink);
+  box-shadow:0 18px 46px rgba(0,0,0,.24);
+  opacity:0;
+  transition:opacity .18s ease,transform .2s cubic-bezier(.16,1,.3,1);
+}
+#drawToolbar.on{
+  display:flex;
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+body:not(.reading-book) #drawToolbar{display:none!important}
+
+.draw-tb-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.draw-tb-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding-bottom:6px;
+  border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+}
+.draw-tb-head b{
+  font:700 12.5px/1.2 var(--alb-ui-head-font,CairoLocal,sans-serif);
+  color:var(--ink);
+}
+.draw-mode-badge{
+  font:700 10.5px/1.1 var(--alb-ui-body-font,CairoLocal,sans-serif);
+  padding:3px 8px;
+  border-radius:8px;
+  background:color-mix(in srgb,var(--acc) 14%,transparent);
+  color:var(--acc);
+}
+
+.draw-tool-btn{
+  min-height:34px;
+  min-width:34px;
+  padding:4px 9px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--ink);
+  font:700 11.5px/1.2 var(--alb-ui-body-font,CairoLocal,sans-serif);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  cursor:pointer;
+  transition:background .12s ease,border-color .12s ease,color .12s ease;
+}
+.draw-tool-btn:hover{border-color:var(--acc);color:var(--acc)}
+.draw-tool-btn.active{
+  background:var(--acc);
+  border-color:var(--acc);
+  color:var(--acc-ink,#fff);
+}
+.draw-tool-btn.danger:hover{border-color:var(--danger,#b8322a);color:var(--danger,#b8322a)}
+.draw-tool-btn.confirm-armed{
+  background:var(--danger,#b8322a);
+  border-color:var(--danger,#b8322a);
+  color:#fff;
+}
+.draw-tool-btn:disabled{opacity:.42;pointer-events:none}
+
+/* أزرار الألوان: دوائر حقيقية 24×24 لا تتمدد بسبب أنماط الأزرار العامة */
+.draw-swatch{
+  flex:0 0 24px!important;
+  width:24px!important;
+  height:24px!important;
+  min-width:24px!important;
+  min-height:24px!important;
+  max-width:24px!important;
+  max-height:24px!important;
+  aspect-ratio:1/1!important;
+  border-radius:999px!important;
+  padding:0!important;
+  margin:0!important;
+  line-height:0!important;
+  border:2px solid var(--panel)!important;
+  box-shadow:0 0 0 1px var(--line);
+  cursor:pointer;
+  box-sizing:border-box;
+}
+.draw-swatch.active{
+  box-shadow:0 0 0 2px var(--acc);
+  transform:scale(1.1);
+}
+.draw-color-input{
+  flex:0 0 30px;
+  width:30px;
+  height:28px;
+  min-height:28px;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:transparent;
+  cursor:pointer;
+}
+.draw-rng-lbl{
+  display:inline-flex;align-items:center;gap:5px;
+  font:600 11px/1 var(--alb-ui-body-font,CairoLocal,sans-serif);color:var(--mute);
+  font-variant-numeric:tabular-nums;
+}
+.draw-rng-lbl input[type="range"]{
+  width:72px;accent-color:var(--acc);
+}
+
+/* شريط العنصر المحدد للتعديل أو الحذف السريع */
+#drawSelectedBar{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 8px;
+  border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);
+  background:color-mix(in srgb,var(--acc) 8%,var(--panel));
+  font:600 11.5px/1.3 var(--alb-ui-body-font,CairoLocal,sans-serif);
+}
+#drawSelectedBar.on{display:flex;flex-wrap:wrap}
+#drawSelectedBar .sel-label{
+  min-width:0;
+  flex:1 1 120px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--ink);
+}
+
+/* نافذة إدارة التعليقات والرسوم للكتاب الحالي */
+#drawManagerModal{
+  position:fixed;
+  inset:0;
+  z-index:215;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:rgba(0,0,0,.48);
+  backdrop-filter:blur(4px);
+}
+#drawManagerModal.on{display:flex}
+.draw-mgr-card{
+  width:min(520px,100%);
+  max-height:min(80vh,620px);
+  display:flex;flex-direction:column;gap:10px;
+  padding:14px 16px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--ink);
+  box-shadow:0 24px 60px rgba(0,0,0,.32);
+}
+.draw-mgr-list{
+  overflow:auto;display:grid;gap:8px;max-height:58vh;padding-inline-end:2px;
+}
+.draw-mgr-page{
+  display:grid;
+  gap:6px;
+  padding:10px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:var(--panel2);
+}
+.draw-mgr-page-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font:700 12.5px/1.3 var(--alb-ui-head-font,CairoLocal,sans-serif);
+}
+.draw-mgr-page-head small{
+  display:block;
+  color:var(--mute);
+  font-size:11px;
+  font-weight:500;
+}
+.draw-mgr-sublist{
+  display:grid;
+  gap:5px;
+  padding-top:6px;
+  border-top:1px dashed color-mix(in srgb,var(--line) 80%,transparent);
+}
+.draw-mgr-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 8px;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+  background:var(--panel);
+  font:600 11.5px/1.35 var(--alb-ui-body-font,CairoLocal,sans-serif);
+}
+.draw-mgr-item .meta{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.draw-mgr-item .meta-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.draw-mgr-item .meta-text span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.draw-mgr-item .meta-text small{color:var(--mute);font-size:10.5px;font-weight:500}
+.draw-mgr-dot{
+  flex:0 0 10px;
+  width:10px;
+  height:10px;
+  border-radius:999px;
+  border:1px solid rgba(0,0,0,.18);
+}
+.draw-mgr-edit-row{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  margin-top:4px;
+}
+.draw-mgr-edit-row input{
+  flex:1 1 auto;
+  min-height:34px;
+  padding:5px 8px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  font:500 12px/1.3 var(--alb-ui-body-font,CairoLocal,sans-serif);
+}
+
+/* نافذة إدخال ملاحظة الدبوس أو النص الحر بدون prompt */
+#drawPinInputRow,
+#drawTextInputRow{
+  display:none;align-items:center;gap:6px;flex-wrap:wrap;
+  padding-top:6px;border-top:1px dashed var(--line);
+}
+#drawPinInputRow.on,
+#drawTextInputRow.on{display:flex}
+#drawPinInputRow input,
+#drawTextInputRow input[type="text"]{
+  flex:1 1 160px;min-height:36px;padding:6px 10px;
+  border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);
+  font:500 12.5px/1.3 var(--alb-ui-body-font,CairoLocal,sans-serif);
+}
+#drawTextInputRow select{
+  min-height:36px;padding:4px 8px;
+  border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);
+  font:600 12px/1.2 var(--alb-ui-body-font,CairoLocal,sans-serif);
+}
+
+/* أنماط تمييز النص السريعة المحفوظة (تسطير/مموج/شطب) */
+#pageBody .draw-text-underline{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--acc)}
+#pageBody .draw-text-wavy{text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:var(--gold,#b78a2e)}
+#pageBody .draw-text-strike{text-decoration:line-through;text-decoration-thickness:1.8px;text-decoration-color:var(--danger,#b8322a);opacity:.82}
+
+@media(max-width:520px){
+  #drawToolbar{padding:9px 10px;gap:6px;border-radius:16px}
+  .draw-tool-btn{min-height:32px;padding:4px 7px;font-size:11px}
+  .draw-rng-lbl input[type="range"]{width:58px}
+  .draw-mgr-item{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  #drawToolbar{transition:none!important}
+}

@@ -1,0 +1,64 @@
+
+/* One coordinate system for both navigation bars: fixed to the viewport, never translated by scroll. */
+:root{--alb-nav-bottom:calc(7px + env(safe-area-inset-bottom));--alb-nav-size:64px;--alb-pager-size:58px}
+html,body{max-width:100%;overflow-x:hidden!important}
+body>nav.tabs{
+ position:fixed!important;left:12px!important;right:12px!important;top:auto!important;
+ bottom:var(--alb-nav-bottom)!important;
+ width:auto!important;max-width:680px!important;margin-inline:auto!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ z-index:90!important;
+ transform:translate3d(0,0,0)!important;opacity:1;visibility:visible;pointer-events:auto;
+ will-change:transform,opacity;
+ transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease,visibility .2s ease!important;
+}
+body.hidebar>nav.tabs{
+ transform:translate3d(0,calc(100% + 26px + env(safe-area-inset-bottom)),0)!important;
+ opacity:0!important;pointer-events:none!important;visibility:hidden!important;
+}
+body>nav.tabs button{min-width:0!important;min-height:46px!important;padding:5px 3px!important;font-size:12px!important;white-space:normal!important;line-height:1.25!important}
+body.alb-overlay-open>nav.tabs,body.alb-overlay-open #v-reader .pager{transform:translate3d(0,0,0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+body.alb-motion-off>nav.tabs,body.alb-motion-off #v-reader .pager{transition:none!important}
+@media(prefers-reduced-motion:reduce){body>nav.tabs,#v-reader .pager{transition:none!important}}
+/* Page controls sit in their own lane directly above the main navigation. */
+#v-reader .pager{
+ position:fixed!important;left:12px!important;right:12px!important;top:auto!important;
+ bottom:calc(var(--alb-nav-size) + 18px + env(safe-area-inset-bottom))!important;
+ width:auto!important;max-width:680px!important;margin:0 auto!important;transform:none!important;translate:none!important;
+ display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;
+ gap:3px!important;padding:5px 7px!important;min-height:48px!important;box-sizing:border-box!important;
+ border:1px solid var(--line)!important;border-radius:16px!important;background:var(--panel)!important;
+ color:var(--ink)!important;box-shadow:0 8px 26px #0002!important;z-index:85!important;
+}
+#v-reader .pager .ib{flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:10px!important;font-size:0!important}
+#v-reader .pager #pJump{flex:0 0 48px!important;width:48px!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:2px!important;font-size:13px!important}
+#v-reader .pager #pTot{flex:0 0 auto!important;font-size:11px!important;white-space:nowrap!important}
+#v-reader .pager button[aria-label="إعدادات المطالعة"]{flex:0 0 36px!important;width:36px!important;min-width:36px!important}
+/* Popovers and reading settings have dedicated layers and never open underneath either bar. */
+#rs{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(var(--alb-nav-size) + 16px + env(safe-area-inset-bottom))!important;transform:translate(-50%,110%)!important;translate:none!important;width:min(560px,calc(100vw - 20px))!important;max-height:min(72vh,620px)!important;overflow:auto!important;background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 18px 55px #0005!important}
+#rs.on{transform:translate(-50%,0)!important}
+#advSheet,.sh{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 16px 48px #0004!important}
+dialog::backdrop{background:rgba(12,20,20,.58)!important;backdrop-filter:blur(3px)!important}
+#dlgB,#dlgB *{color:var(--ink)}
+#dlgB input,#dlgB select,#dlgB textarea{background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+/* Library #bookList layout moved solely to css/11-alb-v3-design.css */
+#toast{z-index:190!important;bottom:calc(var(--alb-nav-size) + var(--alb-pager-size) + 32px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 24px)!important}
+/* #selbar layout & floating positioning owned solely by css/14-reader-engine.css */
+body{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}
+#v-reader{padding-bottom:calc(180px + env(safe-area-inset-bottom))!important}
+@media(max-width:520px){
+ :root{--alb-nav-size:60px;--alb-pager-size:54px}
+ body>nav.tabs{left:7px!important;right:7px!important;max-width:none!important;border-radius:16px!important;padding:4px!important}
+ body>nav.tabs button{min-height:44px!important;font-size:11px!important}
+ #v-reader .pager{left:7px!important;right:7px!important;max-width:none!important;gap:2px!important;padding:4px!important}
+ #v-reader .pager .ib{flex-basis:30px!important;width:30px!important;min-width:30px!important}
+ #v-reader .pager #pJump{flex-basis:42px!important;width:42px!important;font-size:12px!important}
+ #v-reader .pager #pSl{min-width:26px!important;margin-inline:2px!important}
+ #v-reader .rbar{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:7px!important;gap:5px!important}
+ #v-reader .rbar button,#v-reader .rbar select,#v-reader .rbar label{font-size:11px!important;min-height:36px!important}
+ #tools{bottom:calc(var(--alb-nav-size) + var(--alb-pager-size) + 28px + env(safe-area-inset-bottom))!important;max-height:42vh!important}
+ #rs{bottom:calc(var(--alb-nav-size) + 12px + env(safe-area-inset-bottom))!important;max-height:70vh!important}
+}
+:root{color-scheme:light}
+:root[data-alb-mode="dark"],:root[data-theme="dark"]{color-scheme:dark}
+:root[data-alb-mode="light"]{color-scheme:light}

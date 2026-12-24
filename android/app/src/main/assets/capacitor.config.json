@@ -1,0 +1,35 @@
+{
+	"appId": "com.maktabatuna.app",
+	"appName": "مكتبتنا",
+	"webDir": "android-web",
+	"bundledWebRuntime": false,
+	"server": {
+		"androidScheme": "https",
+		"hostname": "localhost",
+		"allowNavigation": [
+			"localhost"
+		],
+		"cleartext": false
+	},
+	"android": {
+		"path": "android",
+		"allowMixedContent": false,
+		"captureInput": false,
+		"webContentsDebuggingEnabled": false,
+		"backgroundColor": "#f3f0e7"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 600,
+			"launchAutoHide": true,
+			"backgroundColor": "#f3f0e7",
+			"showSpinner": false,
+			"androidScaleType": "CENTER_INSIDE"
+		},
+		"StatusBar": {
+			"style": "DARK",
+			"backgroundColor": "#f3f0e7",
+			"overlaysWebView": false
+		}
+	}
+}

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مكتبتنا</title>
+<meta name="theme-color" content="#f3f0e7">
+<meta name="description" content="مكتبتنا — فضاء محلي للقراءة والبحث والفهرسة وإدارة الكتب دون اتصال">
+<script id="alb-early-theme" src="./maktabatuna/js/01-early-theme.js?v=20261240"></script>
+<link rel="stylesheet" href="./maktabatuna/css/01-base.css?v=20261240">
+<link rel="stylesheet" id="alb-critical-boot" href="./maktabatuna/css/02-critical-boot.css?v=20261240">
+</head>
+<body>
+<script id="alb-early-body-classes" src="./maktabatuna/js/02-early-body.js?v=20261240"></script>
+<div id="albBootSplash" class="alb-boot-splash" role="status" aria-live="polite" aria-label="تهيئة مكتبتنا">
+  <div class="alb-boot-card">
+    <div class="alb-boot-mark" aria-hidden="true">
+      <svg class="alb-boot-ring" viewBox="0 0 88 88" fill="none">
+        <circle cx="44" cy="44" r="39" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.5"/>
+        <circle class="alb-boot-arc" cx="44" cy="44" r="39" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="68 180"/>
+        <rect x="20" y="20" width="48" height="48" rx="14" transform="rotate(45 44 44)" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"/>
+      </svg>
+      <svg class="alb-boot-emblem" viewBox="0 0 48 48" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1">
+        <rect x="10" y="10" width="28" height="28" rx="6" transform="rotate(45 24 24)" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.4"/>
+        <path d="M13 18.5C17.2 16.6 21 17.8 24 20.6C27 17.8 30.8 16.6 35 18.5V32.5C30.8 30.8 27 32 24 34.4C21 32 17.2 30.8 13 32.5V18.5Z" fill="currentColor" fill-opacity="0.96"/>
+        <path d="M24 20.6V34.4" stroke="var(--bg,#f3f0e7)" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="24" cy="12" r="1.9" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="alb-boot-title">مكتبتنا</div>
+    <div class="alb-boot-sub">فضاء محلي للقراءة والبحث والفهرسة</div>
+    <div class="alb-boot-track" aria-hidden="true"><i id="albBootBar" style="width:15%"></i></div>
+    <div id="albBootStatus" class="alb-boot-status">جارٍ استعادة الإعدادات…</div>
+  </div>
+</div>
+<nav class="tabs" role="tablist" aria-label="التنقل الرئيسي">
+  <button type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="v-home">الرئيسية</button>
+  <button type="button" role="tab" data-tab="library" aria-selected="false" aria-controls="v-library">مكتبتي</button>
+  <button type="button" role="tab" data-tab="reader" aria-selected="false" aria-controls="v-reader">القارئ</button>
+  <button type="button" role="tab" data-tab="index" aria-selected="false" aria-controls="v-index">الإعدادات</button>
+</nav>
+
+<main>
+<div id="banner" class="banner"><span id="bannerTxt"></span><button id="bannerBtn" class="pri"></button></div>
+
+<!-- ================= الرئيسية ================= -->
+<section id="v-home" class="view on" aria-label="الواجهة الرئيسية">
+  <div id="homeRoot" class="hd-shell"></div>
+</section>
+
+<!-- ================= المكتبة والبحث الموحد ================= -->
+<section id="v-library" class="view">
+  <div class="lib-search-shell">
+    <div id="hero" class="lib-search-bar" role="search" aria-label="البحث الموحد في مكتبتنا">
+      <div class="lib-search-input-wrap">
+        <span class="lib-search-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5"/></svg>
+        </span>
+        <input id="libQ" class="grow" type="search" placeholder="ابحث في الكتب أو المؤلفين…" autocomplete="off" aria-label="البحث في مكتبتنا">
+        <button type="button" id="libQClear" class="lib-search-clear" title="مسح البحث" aria-label="مسح البحث" hidden>×</button>
+      </div>
+      <button type="button" id="libSearchGo" class="pri lib-go-btn">بحث</button>
+      <button type="button" id="libFilterBtn" class="lib-filter-btn" aria-expanded="false">تصفية</button>
+    </div>
+    <div id="libScopeTabs" class="lib-scope-tabs" role="tablist" aria-label="نطاق البحث">
+      <button type="button" role="tab" data-lib-scope="library" class="active" aria-selected="true">الكتب</button>
+      <button type="button" role="tab" data-lib-scope="text" aria-selected="false">نصوص الكتب</button>
+      <button type="button" role="tab" data-lib-scope="books" aria-selected="false">عناوين الكتب والمؤلفين</button>
+      <button type="button" role="tab" data-lib-scope="toc" aria-selected="false">فهارس الموضوعات</button>
+    </div>
+    <!-- Hidden synced controls kept for compatibility with existing search & filter logic -->
+    <div class="sbar" hidden aria-hidden="true">
+      <input id="q" type="hidden" value="">
+      <select id="scope" title="نطاق البحث"><option value="text">في نص الكتب</option><option value="toc">في عناوين الفهارس</option><option value="books">في أسماء الكتب والمؤلفين</option></select>
+      <button type="button" id="goSearch">بحث</button>
+    </div>
+  </div>
+
+  <button id="cont" class="card" hidden type="button"></button>
+  <div id="chips"></div>
+  <div id="libBrowseWrap">
+    <div id="libSum" class="mute" style="margin-bottom:8px"></div>
+    <div id="bookList" class="booklist"></div>
+    <div id="libScrollSentinel" class="infinite-sentinel" aria-hidden="true"></div><button type="button" id="libMore" hidden style="display:none!important">عرض المزيد</button>
+  </div>
+
+  <div id="libDeepWrap" hidden>
+    <div id="libDeepControls" class="lib-deep-controls">
+      <select id="mode" title="دقة المطابقة" aria-label="دقة المطابقة"><option value="smart">ذكي: يتجاوز التشكيل والهمزات وأل التعريف</option><option value="exact">مطابق للحروف (بعد حذف التشكيل)</option></select>
+      <select id="fnSearchZone" title="نطاق النص" aria-label="نطاق المتن والهوامش"><option value="all">المتن والهوامش معاً</option><option value="body">المتن فقط</option><option value="footnotes">الهوامش والحواشي فقط</option></select>
+    </div>
+    <div class="filters" id="libLegacyFilters" hidden aria-hidden="true">
+      <label>التصنيف<select id="fCat"><option value="">كل التصنيفات</option></select></label>
+      <label>المؤلف<input id="fAuthor" list="authList" placeholder="اسم المؤلف أو جزء منه"><datalist id="authList"></datalist></label>
+      <label>المصدر<select id="fSrc"><option value="">الكل</option><option value="ABX">ABX (نص مُدقَّق)</option><option value="OCR">OCR</option></select></label>
+      <label>كتاب محدّد<span class="row"><span id="fBook" class="chip" style="display:none"></span></span></label>
+    </div>
+    <details class="help"><summary>صيغ البحث</summary>
+      <p>كلمتان أو أكثر = كل الكلمات في الصفحة نفسها. <code>"نص العبارة"</code> = العبارة بترتيبها. <code>"كلمتان"~5</code> = الكلمتان بينهما ٥ كلمات على الأكثر. <code>-كلمة</code> = استبعاد. <code>كلمة*</code> = كل ما يبدأ بها. <code>كلمة | كلمة</code> = أيٌّ منهما.</p></details>
+    <div id="hist" class="chips" style="margin:0 0 8px"></div>
+    <div id="resWrap" class="resgrid" style="display:none">
+      <aside class="card facets" id="facets"></aside>
+      <div><div id="resSum" class="mute" style="margin-bottom:8px"></div><div id="resList"></div>
+        <div id="resScrollSentinel" class="infinite-sentinel" aria-hidden="true"></div><button type="button" id="moreBtn" hidden style="display:none!important">عرض المزيد</button></div>
+    </div>
+    <div id="searchEmpty" class="empty">اكتب كلمة أو عبارة في شريط البحث أعلاه، أو افتح «تصفية متقدمة» لتصفية الكتب حسب المؤلف والموضوع والحقبة.</div>
+  </div>
+</section>
+
+<!-- ================= القارئ ================= -->
+<section id="v-reader" class="view">
+  <div id="noBook" class="empty">لم يُفتح كتاب بعد. اختر كتابًا من «المكتبة» أو من نتائج البحث.</div>
+  <div id="rwrap" style="display:none">
+    <div class="rbar">
+      <button id="togSide" title="إظهار/إخفاء الفهرس">☰ الفهرس</button>
+      <span class="ttl" id="rTitle"></span>
+      <button id="rBm" title="علامة على هذه الصفحة">☆ علامة</button>
+      <button id="rFav" title="مفضلة">☆ مفضلة</button>
+      <button id="rCite" title="نسخ إسناد الصفحة">نسخ الإسناد</button>
+      <button id="rCopyPage" title="نسخ نص الصفحة مع المرجع">نسخ الصفحة</button>
+      <button id="rDownload" title="تنزيل هذا الكتاب">تنزيل الكتاب</button>
+      <button id="rPrint" title="طباعة الصفحة الحالية أو حفظها PDF">طباعة</button>
+      <button id="rInfo">بيانات الكتاب</button><button id="rReadMode" aria-pressed="false" title="التبديل بين الصفحات والقراءة المتواصلة">وضع: صفحة</button>
+      <select id="rFont" title="خط القراءة"><option value="AmiriLocal">أميري</option><option value="CairoLocal">القاهرة</option><option value="NaskhLocal">نسخ عربي</option><option value="'Scheherazade New','Noto Naskh Arabic',serif">شهرزاد (إن توفر)</option><option value="Tahoma,'Segoe UI',sans-serif">Tahoma</option></select>
+      <button id="fMinus" aria-label="تصغير الخط">أ−</button><button id="fPlus" aria-label="تكبير الخط">أ+</button>
+      <select id="rWidth" title="عرض النص"><option value="680px">ضيق</option><option value="820px">متوسط</option><option value="1000px">واسع</option><option value="100%">كامل</option></select>
+      <label class="small readerSpacing">تباعد الأسطر <select id="rLineH" title="تباعد الأسطر"><option value="1.8">مضغوط</option><option value="2">مريح</option><option value="2.2">واسع</option><option value="2.5">واسع جداً</option></select></label>
+    </div>
+    <div class="rgrid" id="rgrid">
+      <aside class="card" id="rside">
+        <div class="tabs2"><button data-p="toc" aria-selected="true">الفهرس</button><button data-p="find" aria-selected="false">بحث بالكتاب</button><button data-p="notes" aria-selected="false">ملاحظاتي</button></div>
+        <div class="pane" id="pane-toc"><div class="toc" id="tocBox"></div></div>
+        <div class="pane" id="pane-find" style="display:none">
+          <div class="row"><input id="inQ" class="grow" type="search" placeholder="بحث داخل هذا الكتاب"><button id="inGo">بحث</button></div>
+          <div id="inRes" style="margin-top:8px"></div></div>
+        <div class="pane" id="pane-notes" style="display:none"><div id="pgNotes"></div></div>
+      </aside>
+      <div>
+        <div class="pnav"><button id="pFirst">« الأولى</button><button id="pPrev">‹ السابقة</button>
+          <input id="pJump" aria-label="رقم الصفحة"><span id="pOf" class="mute"></span>
+          <button id="pNext">التالية ›</button><button id="pLast">الأخيرة »</button></div>
+        <div id="pageWrap"><div id="pageBody"></div></div>
+        <div class="pnav"><button id="pPrev2">‹ السابقة</button><button id="pNext2">التالية ›</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= محفوظاتي ================= -->
+<section id="v-saved" class="view">
+  <div class="card">
+    <div class="row">
+      <div class="chips" id="savedTabs"></div><span class="grow"></span>
+      <input id="savedQ" type="search" placeholder="تصفية…"><select id="savedColl"></select>
+      <button id="revBtn">بطاقات المراجعة</button><button id="expMd">تصدير Markdown</button>
+    </div>
+  </div>
+  <div id="savedBody" style="margin-top:12px"></div>
+</section>
+
+<!-- ================= الضبط ================= -->
+<section id="v-index" class="view">
+  <div class="card">
+    <h2>١. ربط أجزاء المكتبة</h2>
+    <p class="mute small">اختر ملفات أجزاء المكتبة، أو ZIP الناتج من «منزّل الكتب العربية مستقل». تُفهرس الكتب للبحث وتُحفظ صفحات ZIP المستقل في قاعدة المتصفح لقراءتها لاحقًا دون الحاجة لإبقاء الملف مربوطًا. لا تُرفع الملفات.</p>
+    <div class="row"><button id="pickDir" class="pri">اختيار مجلد الأجزاء</button><button id="pickFiles">اختيار ملفات ZIP</button><input id="fileIn" type="file" accept=".zip" multiple hidden><span id="connInfo" class="mute small"></span></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2>٢. الفهرسة</h2>
+    <div class="row"><button id="idxNew" class="pri">فهرسة الأجزاء الجديدة</button><button id="idxStop" disabled>إيقاف</button>
+      <label class="row small">خيوط المعالجة <select id="idxThreads"></select></label><span id="idxInfo" class="mute small"></span></div>
+    <div class="bar" style="margin-top:8px"><i id="idxBar"></i></div>
+    <pre class="log" id="idxLog" hidden></pre>
+    <div style="overflow:auto;margin-top:10px"><table class="t" id="partsTbl"></table></div>
+  </div>
+  <div class="card alb-stats-accordion" id="userStatsAccordion" style="margin-top:12px">
+    <button type="button" class="alb-stats-toggle" id="userStatsToggle" aria-expanded="false" aria-controls="userStatsBody">
+      <span>٣. إحصاءات وبيانات المستخدم</span>
+      <svg class="alb-stats-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="alb-stats-body" id="userStatsBody">
+      <div class="alb-stats-inner">
+        <div id="stats" class="small"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="expUser">تصدير علاماتي وتمييزاتي (JSON)</button><button id="impUser">استيراد</button><input id="impFile" type="file" accept=".json" hidden>
+          <button id="keepStorage">حماية بيانات المكتبة من التنظيف التلقائي</button><button id="wipeIdx" class="danger">حذف الفهرس كاملًا</button></div>
+        <p id="storageMsg" class="small mute">الفهرسة والملاحظات محفوظة في مساحة هذا المتصفح فقط؛ صدّر نسخة احتياطية من بياناتك دورياً.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card alb-stats-accordion ocr-settings-card" id="ocrSettingsAccordion" style="margin-top:12px">
+    <button type="button" class="alb-stats-toggle" id="ocrSettingsToggle" aria-expanded="false" aria-controls="ocrSettingsBody">
+      <span>٥. إعدادات التعرف الضوئي وفهم المستندات <bdi class="ocr-ltr">(OCR)</bdi></span>
+      <svg class="alb-stats-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="alb-stats-body" id="ocrSettingsBody">
+      <div class="alb-stats-inner">
+        <div id="ocrSettingsRoot" class="small">جارٍ تهيئة إعدادات OCR…</div>
+      </div>
+    </div>
+  </div>
+  <div class="card alb-stats-accordion" id="localAiSettingsAccordion" style="margin-top:12px">
+    <button type="button" class="alb-stats-toggle" id="localAiSettingsToggle" aria-expanded="false" aria-controls="localAiSettingsBody">
+      <span>٦. الذكاء الاصطناعي المحلي والتخصيص <bdi class="ocr-ltr">(Local-Only / GGUF)</bdi></span>
+      <svg class="alb-stats-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="alb-stats-body" id="localAiSettingsBody">
+      <div class="alb-stats-inner">
+        <div id="localAiSettingsRoot" class="small">اضغط لعرض مركز الذكاء الاصطناعي المحلي وملفات التخصيص…</div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="selbar" role="toolbar" aria-label="أدوات النص المحدد">
+  <span class="small mute">حفظ كتظليل:</span>
+  <button class="dot c0" data-c="0" aria-label="تمييز أصفر" title="تمييز أصفر"></button><button class="dot c1" data-c="1" aria-label="تمييز أخضر" title="تمييز أخضر"></button><button class="dot c2" data-c="2" aria-label="تمييز أزرق" title="تمييز أزرق"></button><button class="dot c3" data-c="3" aria-label="تمييز وردي" title="تمييز وردي"></button>
+  <button id="selNote">ملاحظة</button><button id="selFlash">بطاقة مراجعة</button>
+  <button id="selTtsRead" type="button" title="الاستماع للنص المحدد فقط">استمع للمحدد</button>
+  <button id="selTtsFrom" type="button" title="بدء الاستماع من هذا الموضع">ابدأ من هنا</button>
+  <button id="selCopy">نسخ مع المرجع</button><button id="selCopyPlain">نسخ النص</button>
+  <button id="selFindBook">بحث في الكتاب</button><button id="selFindAll">بحث في المكتبة</button><button id="selShare">مشاركة</button></div>
+<dialog id="dlg"><form method="dialog" class="dlg-form"><div class="dlg-head"><h2 id="dlgT"></h2><button type="button" id="dlgClose" class="dlg-x" aria-label="إغلاق" value="cancel">×</button></div><div id="dlgB"></div>
+  <div class="dlg-foot"><button value="cancel" id="dlgDel" class="danger" style="margin-inline-end:auto;display:none" type="button">حذف</button><button type="button" id="dlgCancel" class="ghost" value="cancel">إلغاء</button><button value="ok" class="pri" id="dlgOk">حفظ</button></div></form></dialog>
+<div id="toast"></div>
+
+<script id="maktabatuna-android-bridge-js" src="./maktabatuna/js/android-bridge.js?v=20261254"></script>
+<script src="./maktabatuna/js/03-core.js?v=20261255"></script>
+<script id="maktabatuna-font-registry-js" src="./maktabatuna/js/04-font-registry.js?v=20261240"></script>
+<link rel="stylesheet" href="./maktabatuna/css/03-ab-font-ui.css?v=20261240"><link rel="stylesheet" href="./maktabatuna/css/04-search-legacy.css?v=20261240"><script src="./maktabatuna/js/05-search-filters.js?v=20261240"></script><link rel="stylesheet" href="./maktabatuna/css/05-continue-card.css?v=20261240"><script src="./maktabatuna/js/06-continue-scope.js?v=20261240"></script><link rel="stylesheet" href="./maktabatuna/css/06-brand-sheet.css?v=20261240"><script src="./maktabatuna/js/07-assets-tools.js?v=20261240"></script><link rel="stylesheet" href="./maktabatuna/css/07-elm-theme-patch.css?v=20261240"><script src="./maktabatuna/js/08-nav-advsheet.js?v=20261240"></script><link rel="stylesheet" id="v2" href="./maktabatuna/css/08-v2.css?v=20261240">
+<script id="maktabatuna-footnote-engine-js" src="./maktabatuna/js/19-footnote-engine.js?v=20261251"></script>
+<script src="./maktabatuna/js/09-reader-v2.js?v=20261251"></script>
+
+
+<link rel="stylesheet" id="ux-redesign" href="./maktabatuna/css/09-ux-redesign.css?v=20261240">
+<script id="ux-redesign-js" src="./maktabatuna/js/10-ux-redesign.js?v=20261240"></script>
+
+
+<link rel="stylesheet" id="consolidated-ux-fixes" href="./maktabatuna/css/10-consolidated-ux.css?v=20261240">
+<script id="consolidated-ux-fixes-js" src="./maktabatuna/js/11-consolidated-ux.js?v=20261240"></script>
+
+<!-- Unified Home Dashboard (sole owner of #v-home) — loaded before v3 runtime -->
+<script id="maktabatuna-home-dashboard-js" src="./maktabatuna/js/18-home-dashboard.js?v=20261240"></script>
+
+<!-- MASTER PROJECT TRANSFORMATION V2 — safe UI layer (no IndexedDB schema changes) -->
+<link rel="stylesheet" id="alb-v3-design-system" href="./maktabatuna/css/11-alb-v3-design.css?v=20261240">
+<script id="alb-v3-runtime" src="./maktabatuna/js/12-alb-v3-runtime.js?v=20261240"></script>
+
+
+<link rel="stylesheet" id="alb-layout-stability-v5" href="./maktabatuna/css/12-layout-stability.css?v=20261240">
+<script id="alb-layout-stability-v5-js" src="./maktabatuna/js/13-layout-stability.js?v=20261240"></script>
+
+
+
+<link rel="stylesheet" id="maktabatuna-unified-overrides" href="./maktabatuna/css/13-unified-overrides.css?v=20261240">
+<link rel="stylesheet" id="maktabatuna-reader-engine-css" href="./maktabatuna/css/14-reader-engine.css?v=20261240">
+<script id="maktabatuna-unified-search-js" src="./maktabatuna/js/14-unified-search.js?v=20261240"></script>
+<link rel="stylesheet" id="maktabatuna-library-platform-css" href="./maktabatuna/css/15-library-platform.css?v=20261251">
+<script id="maktabatuna-format-registry-js" src="./maktabatuna/js/24-format-registry.js?v=20261251"></script>
+<script id="maktabatuna-archive-codecs-js" src="./maktabatuna/js/25-archive-codecs.js?v=20261250"></script>
+<script id="maktabatuna-legacy-parsers-js" src="./maktabatuna/js/26-legacy-parsers.js?v=20261250"></script>
+<script id="maktabatuna-archive-engine-js" src="./maktabatuna/js/15-archive-engine.js?v=20261251"></script>
+<script id="maktabatuna-format-parsers-js" src="./maktabatuna/js/16-format-parsers.js?v=20261251"></script>
+<script id="maktabatuna-library-platform-js" src="./maktabatuna/js/17-library-platform.js?v=20261251"></script>
+<script id="maktabatuna-footnote-store-js" src="./maktabatuna/js/20-footnote-store.js?v=20261240"></script>
+<link rel="stylesheet" id="maktabatuna-home-dashboard-css" href="./maktabatuna/css/16-home-dashboard.css?v=20261240">
+<link rel="stylesheet" id="maktabatuna-tts-reader-css" href="./maktabatuna/css/17-tts-reader.css?v=20261240">
+<link rel="stylesheet" id="maktabatuna-draw-annotate-css" href="./maktabatuna/css/18-draw-annotate.css?v=20261240">
+<script id="maktabatuna-tts-arabic-js" src="./maktabatuna/js/tts/tts-arabic-text.js?v=20261241"></script>
+<script id="maktabatuna-tts-chunker-js" src="./maktabatuna/js/tts/tts-chunker.js?v=20261253"></script>
+<script id="maktabatuna-tts-catt-js" src="./maktabatuna/js/tts/tts-catt.js?v=20261253"></script>
+<script id="maktabatuna-tts-engine-js" src="./maktabatuna/js/tts/tts-engine.js?v=20261253"></script>
+<script id="maktabatuna-tts-store-js" src="./maktabatuna/js/tts/tts-store.js?v=20261240"></script>
+<script id="maktabatuna-tts-player-js" src="./maktabatuna/js/tts/tts-player.js?v=20261253"></script>
+<script id="maktabatuna-tts-reader-ui-js" src="./maktabatuna/js/tts/tts-reader-ui.js?v=20261253"></script>
+<link rel="stylesheet" id="maktabatuna-font-hub-css" href="./maktabatuna/css/19-font-hub.css?v=20261240">
+<link rel="stylesheet" id="maktabatuna-ocr-ui-css" href="./maktabatuna/css/20-ocr-ui.css?v=20261248">
+<script id="maktabatuna-draw-annotate-js" src="./maktabatuna/js/21-draw-annotate.js?v=20261240"></script>
+<script id="maktabatuna-ocr-docmodel-js" src="./maktabatuna/js/23-ocr-document-model.js?v=20261253"></script>
+<script id="maktabatuna-ocr-coordinator-js" src="./maktabatuna/js/22-ocr-coordinator.js?v=20261253"></script>
+<link rel="stylesheet" id="maktabatuna-local-ai-css" href="./maktabatuna/css/22-local-ai.css?v=20261261">
+<link rel="stylesheet" id="maktabatuna-ai-branches-css" href="./maktabatuna/css/23-ai-branches.css?v=20261261">
+<script id="maktabatuna-ai-store-js" src="./maktabatuna/js/ai/ai-store.js?v=20261261"></script>
+<script id="maktabatuna-ai-core-js" src="./maktabatuna/js/ai/ai-core.js?v=20261261"></script>
+<script id="maktabatuna-ai-branches-js" src="./maktabatuna/js/ai/ai-branches.js?v=20261261"></script>
+<script id="maktabatuna-ai-learning-store-js" src="./maktabatuna/js/ai/ai-learning-store.js?v=20261261"></script>
+<script id="maktabatuna-ai-settings-ui-js" src="./maktabatuna/js/ai/ai-settings-ui.js?v=20261261"></script>
+<script id="maktabatuna-ai-branch-ui-js" src="./maktabatuna/js/ai/ai-branch-ui.js?v=20261261"></script>
+<script id="maktabatuna-local-ai-js" src="./maktabatuna/js/27-local-ai.js?v=20261261"></script>
+<link rel="stylesheet" id="maktabatuna-tools-hub-css" href="./maktabatuna/css/21-tools-hub.css?v=20261261">
+<script id="maktabatuna-tool-registry-js" src="./maktabatuna/js/tools/tool-registry.js?v=20261261"></script>
+<script id="maktabatuna-tool-pipeline-js" src="./maktabatuna/js/tools/tool-pipeline.js?v=20261261"></script>
+<script id="maktabatuna-pdf-engine-js" src="./maktabatuna/js/tools/pdf-engine.js?v=20261261"></script>
+<script id="maktabatuna-doc-convert-engine-js" src="./maktabatuna/js/tools/doc-convert-engine.js?v=20261261"></script>
+<script id="maktabatuna-knowledge-engine-js" src="./maktabatuna/js/tools/knowledge-engine.js?v=20261261"></script>
+<script id="maktabatuna-tools-hub-js" src="./maktabatuna/js/tools/28-tools-hub.js?v=20261261"></script>
+<link rel="stylesheet" id="maktabatuna-app-download-css" href="./maktabatuna/css/24-app-download.css?v=20261263">
+<script id="maktabatuna-app-download-js" src="./maktabatuna/js/app-download-card.js?v=20261264"></script>
+
+</body>
+</html>

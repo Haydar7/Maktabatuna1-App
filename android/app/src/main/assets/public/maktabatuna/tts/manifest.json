@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "engineId": "tiny-voca-arabic-v2.1",
+  "sampleRate": 24000,
+  "hop": 256,
+  "maxTokens": 512,
+  "maxFrames": 3000,
+  "frontendFingerprint": "8b5781d0348623398ce7ce16b5013e1ccea1ee8dd2d6e9f9f3db0398ab0d32c2",
+  "voices": [
+    {
+      "id": 0,
+      "code": "a000",
+      "style": "assistant",
+      "gender": "female",
+      "label": "مساعدة (a000)"
+    },
+    {
+      "id": 1,
+      "code": "am6",
+      "style": "assistant",
+      "gender": "male",
+      "label": "مساعد (am6)"
+    },
+    {
+      "id": 2,
+      "code": "nf2",
+      "style": "news",
+      "gender": "female",
+      "label": "أخبار — أنثى (nf2)"
+    },
+    {
+      "id": 3,
+      "code": "nm2",
+      "style": "news",
+      "gender": "male",
+      "label": "أخبار — ذكر (nm2)"
+    },
+    {
+      "id": 4,
+      "code": "sf1",
+      "style": "story",
+      "gender": "female",
+      "label": "سرد قصصي — أنثى (sf1)"
+    },
+    {
+      "id": 5,
+      "code": "sm3",
+      "style": "story",
+      "gender": "male",
+      "label": "سرد قصصي — ذكر (sm3)"
+    },
+    {
+      "id": 6,
+      "code": "pf4",
+      "style": "promo",
+      "gender": "female",
+      "label": "إلقاء — أنثى (pf4)"
+    },
+    {
+      "id": 7,
+      "code": "pm2",
+      "style": "promo",
+      "gender": "male",
+      "label": "إلقاء — ذكر (pm2)"
+    }
+  ],
+  "runtime": {
+    "name": "onnxruntime-web",
+    "version": "1.31.1",
+    "wasmThreadsDefault": 1
+  },
+  "totalBytes": 129074553,
+  "files": [
+    {
+      "role": "tts_model",
+      "path": "model/model.onnx",
+      "source": "oddadmix/tiny-voca-arabic-v2.1",
+      "license": "Apache-2.0",
+      "bytes": 21374796,
+      "sha256": "5e4d26c9188345142080dd84f1382678e8ec066798bdf36607a42ad23ab2d1ca"
+    },
+    {
+      "role": "tts_meta",
+      "path": "model/model.json",
+      "source": "oddadmix/tiny-voca-arabic-v2.1",
+      "license": "Apache-2.0",
+      "bytes": 871,
+      "sha256": "e622c35c3a872633b6655da174fd20fc26572816f321678c3c379d9f8031a984"
+    },
+    {
+      "role": "tts_config",
+      "path": "model/config.json",
+      "source": "oddadmix/tiny-voca-arabic-v2.1",
+      "license": "Apache-2.0",
+      "bytes": 749,
+      "sha256": "22359e75b39a748363bc2ec6e06a3c59193239cb7683b76bcd80f0d56657f848"
+    },
+    {
+      "role": "tts_license",
+      "path": "model/LICENSE",
+      "source": "oddadmix/tiny-voca-arabic-v2.1",
+      "license": "Apache-2.0",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "role": "catt_encoder",
+      "path": "catt/encoder.onnx",
+      "source": "oddadmix/catt-ed-onnx",
+      "license": "Apache-2.0",
+      "bytes": 40049261,
+      "sha256": "988a91ec817bc50a7857a9851a5edd80d6a4c2f594b7ba6fea615b4ebe336590"
+    },
+    {
+      "role": "catt_decoder",
+      "path": "catt/decoder.onnx",
+      "source": "oddadmix/catt-ed-onnx",
+      "license": "Apache-2.0",
+      "bytes": 52699358,
+      "sha256": "9ab419f6e48b25f81e08e64479fc1caa6921a88dbba9932a901fc64ce8cf1240"
+    },
+    {
+      "role": "catt_license",
+      "path": "catt/LICENSE",
+      "source": "oddadmix/catt-ed-onnx",
+      "license": "Apache-2.0",
+      "bytes": 10774,
+      "sha256": "958c2bbc9350931476edb7d354dfca1e420333ff05bf3bfbc62bc047f6816b3d"
+    },
+    {
+      "role": "ort_loader",
+      "path": "runtime/ort.wasm.min.js",
+      "source": "onnxruntime-web@1.31.1",
+      "license": "MIT",
+      "bytes": 53796,
+      "sha256": "b8a78c408c40da65fdc8ba0846f7b2948e92a4c6d6b23cc8e4165e428ad95443"
+    },
+    {
+      "role": "ort_wasm_js",
+      "path": "runtime/ort-wasm-simd-threaded.mjs",
+      "source": "onnxruntime-web@1.31.1",
+      "license": "MIT",
+      "bytes": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    },
+    {
+      "role": "ort_wasm_bin",
+      "path": "runtime/ort-wasm-simd-threaded.wasm",
+      "source": "onnxruntime-web@1.31.1",
+      "license": "MIT",
+      "bytes": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    }
+  ]
+}

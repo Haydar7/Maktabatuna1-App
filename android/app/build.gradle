@@ -1,0 +1,161 @@
+import java.util.Properties
+
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+def keystorePropsFile = rootProject.file("keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+def llamaVendorCmake = file("src/main/cpp/vendor/llama.cpp/CMakeLists.txt")
+def enableLlamaNative = (project.hasProperty("enableLlamaNative") && project.property("enableLlamaNative").toString().toBoolean()) || llamaVendorCmake.exists()
+def enableLlamaKleidiai = project.hasProperty("llamaKleidiai") && project.property("llamaKleidiai").toString().toBoolean()
+def enableLlamaAllVariants = project.hasProperty("llamaAllVariants") && project.property("llamaAllVariants").toString().toBoolean()
+
+android {
+    namespace "com.maktabatuna.app"
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "com.maktabatuna.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "boolean", "LLAMA_NATIVE_ENABLED", "${enableLlamaNative}"
+        aaptOptions {
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+        def includeX86 = project.hasProperty("includeX86_64") && project.property("includeX86_64").toString().toBoolean()
+        if (enableLlamaNative) {
+            ndk {
+                if (includeX86) {
+                    abiFilters "arm64-v8a", "x86_64"
+                } else {
+                    abiFilters "arm64-v8a"
+                }
+            }
+            externalNativeBuild {
+                cmake {
+                    arguments "-DCMAKE_BUILD_TYPE=Release",
+                              "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
+                              "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384",
+                              "-DMAKTABATUNA_LLAMA_KLEIDIAI=${enableLlamaKleidiai ? 'ON' : 'OFF'}",
+                              "-DMAKTABATUNA_LLAMA_ALL_VARIANTS=${enableLlamaAllVariants ? 'ON' : 'OFF'}"
+                }
+            }
+        } else if (!includeX86) {
+            ndk {
+                abiFilters "arm64-v8a"
+            }
+        }
+    }
+
+    if (project.hasProperty("llamaNdkVersion")) {
+        ndkVersion project.property("llamaNdkVersion").toString()
+    }
+
+    if (enableLlamaNative) {
+        externalNativeBuild {
+            cmake {
+                path file("src/main/cpp/CMakeLists.txt")
+            }
+        }
+    }
+
+    // Keep ONNX models, GGUF models, vocab/manifest JSON & WASM runtime uncompressed so Android loads them efficiently
+    androidResources {
+        noCompress 'onnx', 'gguf', 'wasm', 'mjs', 'json'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Store native .so libraries uncompressed and 16KB-page-aligned for Android 15/16 compatibility
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+
+    kotlinOptions {
+        jvmTarget = '21'
+    }
+
+    signingConfigs {
+        release {
+            def storePath = keystoreProps['storeFile'] ?: System.getenv("MAKTABATUNA_KEYSTORE_PATH")
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword keystoreProps['storePassword'] ?: System.getenv("MAKTABATUNA_KEYSTORE_PASSWORD")
+                keyAlias keystoreProps['keyAlias'] ?: System.getenv("MAKTABATUNA_KEY_ALIAS")
+                keyPassword keystoreProps['keyPassword'] ?: System.getenv("MAKTABATUNA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            debuggable true
+        }
+        release {
+            minifyEnabled true
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir {
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.activity:activity-ktx:$androidxActivityVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-ktx:$androidxCoreVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.documentfile:documentfile:$androidxDocumentFileVersion"
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    implementation "androidx.media3:media3-session:$media3Version"
+    implementation "androidx.profileinstaller:profileinstaller:$profileInstallerVersion"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutinesVersion"
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:$onnxRuntimeVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutinesVersion"
+    testImplementation "org.json:json:20240303"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test:rules:1.6.1"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch (Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied.")
+}

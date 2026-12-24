@@ -1,0 +1,355 @@
+/* =====================================================================
+   مكتبتنا — أنماط مركز الذكاء الاصطناعي المحلي والتخصيص (Local-Only)
+   متوافقة مع ألوان مكتبتنا ووضع RTL والفاتح/الداكن/السيبيا (360px+)
+   ===================================================================== */
+
+.lai-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lai-shell [hidden] {
+  display: none !important;
+}
+
+.lai-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  line-height: 1.65;
+}
+
+.lai-status-title {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.lai-status-sub {
+  color: var(--mute);
+  font-size: 12.6px;
+}
+
+.lai-offline-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.2px;
+  font-weight: 700;
+  color: var(--acc);
+  white-space: nowrap;
+}
+
+.lai-offline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--acc);
+  flex: 0 0 8px;
+}
+
+.lai-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0;
+}
+
+.lai-tab-btn {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.lai-tab-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+
+.lai-tab-btn[aria-selected="true"] {
+  color: var(--acc);
+  border-bottom-color: var(--gold);
+  font-weight: 700;
+}
+
+.lai-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lai-section {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lai-section-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lai-section-desc {
+  margin: 0;
+  font-size: 12.6px;
+  color: var(--mute);
+  line-height: 1.6;
+}
+
+.lai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+
+.lai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.6px;
+  color: var(--mute);
+}
+
+.lai-field > span {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lai-field input,
+.lai-field select,
+.lai-field textarea {
+  width: 100%;
+  font-size: 13.5px;
+}
+
+.lai-field textarea {
+  min-height: 82px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.lai-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.lai-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lai-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--acc);
+}
+
+.lai-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lai-imp-row {
+  align-items: flex-end;
+}
+
+.lai-profile-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 10px;
+}
+
+.lai-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.lai-profile-card .lai-row {
+  margin-top: auto;
+  gap: 6px;
+}
+
+.lai-profile-card .lai-row button {
+  padding: 6px 10px;
+  font-size: 12.6px;
+}
+
+.lai-profile-card.is-active {
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+  background: var(--panel);
+}
+
+.lai-profile-name {
+  font-weight: 700;
+  font-size: 13.8px;
+  color: var(--ink);
+}
+
+.lai-profile-desc {
+  font-size: 12.2px;
+  color: var(--mute);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.lai-model-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lai-model-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lai-note {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--gold);
+  background: var(--panel2);
+  color: var(--ink);
+  font-size: 12.6px;
+  line-height: 1.65;
+}
+
+.lai-warn {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--panel));
+  color: var(--ink);
+  font-size: 12.6px;
+  line-height: 1.65;
+}
+
+.lai-preview-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink);
+  font-size: 12.4px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow: auto;
+  font-family: var(--ui);
+}
+
+.lai-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+}
+
+.lai-stat {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.lai-stat-label {
+  font-size: 11.8px;
+  color: var(--mute);
+}
+
+.lai-stat-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lai-confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--panel));
+}
+
+.lai-cap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.6px;
+}
+
+.lai-cap-table th,
+.lai-cap-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.lai-cap-ok { color: var(--acc); font-weight: 700; }
+.lai-cap-no { color: var(--mute); }
+
+.lai-feedback {
+  font-size: 12.6px;
+  color: var(--acc);
+  font-weight: 600;
+}
+
+.lai-feedback.err {
+  color: var(--danger);
+}
+
+@media (max-width: 600px) {
+  .lai-tab-btn {
+    padding: 7px 9px;
+    font-size: 12.6px;
+  }
+  .lai-grid {
+    grid-template-columns: 1fr;
+  }
+  .lai-profile-list {
+    grid-template-columns: 1fr;
+  }
+}

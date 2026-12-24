@@ -1,0 +1,26 @@
+{
+  "modelId": "waraqa-v1-int8",
+  "modelVersion": "waraqa-v1-int8-2026",
+  "license": "Apache-2.0",
+  "lineHeight": 64,
+  "maxWidth": 2048,
+  "padRight": 16,
+  "isVisualLtrOrder": true,
+  "files": {
+    "detector": {
+      "file": "lines.onnx",
+      "bytes": 4826590,
+      "sha256": "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e"
+    },
+    "recognizer": {
+      "file": "v1-int8.onnx",
+      "bytes": 14430201,
+      "sha256": "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6"
+    },
+    "alphabet": {
+      "file": "alphabet.json",
+      "bytes": 2216,
+      "sha256": "99f7cd1befabb3ebd2d7f4af493b54bbd48a200ad2fbca0f355dc9cfd2f8fead"
+    }
+  }
+}

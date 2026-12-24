@@ -1,0 +1,18 @@
+@font-face{font-family:elm;font-display:swap;src:url(../assets/fonts/elm.ttf)}@font-face{font-family:kat;font-display:swap;src:url(../assets/fonts/kat.ttf)}@font-face{font-family:sch;font-display:swap;src:url(../assets/fonts/sch.ttf)}@font-face{font-family:lat;font-display:swap;src:url(../assets/fonts/lat.ttf)}@font-face{font-family:mar;font-display:swap;src:url(../assets/fonts/mar.ttf)}@font-face{font-family:kuf;font-display:swap;src:url(../assets/fonts/kuf.ttf)}
+/* Legacy --orn background & forced ۞ prefixes removed; 11-alb-v3-design.css body::before is the SOLE owner of ornaments. */
+body{padding:0 0 calc(70px + env(safe-area-inset-bottom))!important;background:var(--bg)!important}
+main{padding:8px!important;margin-top:0!important}
+.card{padding:10px!important;margin-block:0 6px!important}
+button,input,select{min-height:36px!important;font-size:13px!important;border-radius:12px!important;padding-block:3px!important}
+.row,.filters{gap:6px!important}
+h2{margin:2px 0 6px!important}
+h2::before,#libSum::before{content:none!important}
+.pager button{border-radius:24px!important;padding-inline:10px!important;white-space:nowrap;font-size:12px!important}.pager input{width:46px!important;text-align:center}#pOf{font-size:10px;max-width:56px;white-space:nowrap;overflow:hidden}
+#tools,.sh{position:fixed!important;inset:auto 8px 8px 8px!important;max-width:500px;max-height:75vh;overflow:auto;margin:0 auto!important;padding:14px!important;background:var(--panel)!important;border:1px solid var(--gold)!important;border-radius:24px!important;box-shadow:0 16px 50px #0006!important;z-index:40;transform:translateY(120%)!important;visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.25,1.1),visibility .32s;display:block!important}
+.sh.on{transform:none!important;visibility:visible!important}
+.sh>b{display:block;margin-bottom:6px}.sh>button{display:block;width:100%;margin-top:4px}.sh>.sel{background:var(--acc)!important;color:#fff}
+#toast,.toast{background:var(--acc)!important;color:#fff!important;border-radius:30px!important;bottom:80px!important;font-size:13px}
+#hero{margin-bottom:6px!important}#hero #libQ{padding-inline:14px}
+#cont{background:var(--panel)!important;padding:10px 14px!important;margin-bottom:6px!important}
+#bookList .book{position:relative;content-visibility:visible!important}
+input[type=checkbox]{min-height:0!important}

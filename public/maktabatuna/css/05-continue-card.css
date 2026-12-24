@@ -1,0 +1,4 @@
+#cont{width:100%;margin-bottom:10px;padding:14px;text-align:start;border-inline-start:5px solid var(--acc)}#cont[hidden]{display:none}
+#bookList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+#bookList .book{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0;content-visibility:auto;contain-intrinsic-size:auto 110px}
+#bookList>.empty{grid-column:1/-1}

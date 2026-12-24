@@ -1,0 +1,10 @@
+# Baseline Profile startup hints for Maktabatuna Android
+# Refine on a physical device using androidx.benchmark.macro.junit4.BaselineProfileRule.
+HSPLcom/maktabatuna/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maktabatuna/app/MainActivity;->applySafeEdgeInsets()V
+HSPLcom/maktabatuna/app/MainActivity;->hardenWebView()V
+HSPLcom/maktabatuna/app/MainActivity;->installBackHandler()V
+HSPLcom/maktabatuna/app/plugins/MaktabatunaDevicePlugin;->getRuntimeInfo(Lcom/getcapacitor/PluginCall;)V
+HSPLcom/maktabatuna/app/plugins/MaktabatunaSafPlugin;->checkPermission(Lcom/getcapacitor/PluginCall;)V
+Landroidx/core/splashscreen/SplashScreen;
+Landroidx/webkit/WebViewCompat;

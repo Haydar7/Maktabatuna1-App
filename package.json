@@ -1,0 +1,53 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit",
+    "tts:verify": "node scripts/restore-catt-models.mjs --verify-only && node scripts/prepare-android-web.mjs --verify-only",
+    "tts:restore": "node scripts/restore-catt-models.mjs",
+    "android:prepare": "node scripts/prepare-android-web.mjs",
+    "android:sync": "node scripts/prepare-android-web.mjs && npx cap sync android && node scripts/prepare-android-web.mjs --verify-android",
+    "android:doctor": "node scripts/android-doctor.mjs",
+    "android:release-manifest": "node scripts/android-release.mjs",
+    "android:verify": "node scripts/prepare-android-web.mjs --verify-only && node scripts/fetch-llama-cpp.mjs --verify-only && node scripts/android-doctor.mjs",
+    "llama:fetch": "node scripts/fetch-llama-cpp.mjs",
+    "llama:verify": "node scripts/fetch-llama-cpp.mjs --verify-only"
+  },
+  "dependencies": {
+    "@capacitor/android": "7",
+    "@capacitor/app": "7",
+    "@capacitor/cli": "7",
+    "@capacitor/core": "7",
+    "@capacitor/splash-screen": "7",
+    "@capacitor/status-bar": "7",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "fflate": "^0.8.4",
+    "lucide-react": "^0.546.0",
+    "onnxruntime-web": "^1.31.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.28.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}

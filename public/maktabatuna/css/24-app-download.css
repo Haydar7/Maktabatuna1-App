@@ -1,0 +1,311 @@
+/* Maktabatuna Android App Download Section — RTL, matches cream/emerald tokens */
+.mka-dl-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink, #2c241b);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.mka-dl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mka-dl-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mka-dl-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pri-soft, rgba(15, 76, 69, 0.1));
+  color: var(--pri, #0f4c45);
+  border: 1px solid var(--border, rgba(15, 76, 69, 0.2));
+}
+
+.mka-dl-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink, #2c241b);
+}
+
+.mka-dl-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted, #5a4d3c);
+}
+
+.mka-dl-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.mka-dl-status.is-ready {
+  background: rgba(15, 76, 69, 0.1);
+  color: var(--pri, #0f4c45);
+  border-color: rgba(15, 76, 69, 0.25);
+}
+
+.mka-dl-status.is-native {
+  background: rgba(20, 92, 62, 0.12);
+  color: #145c3e;
+  border-color: rgba(20, 92, 62, 0.28);
+}
+
+.mka-dl-status.is-missing {
+  background: rgba(138, 90, 26, 0.1);
+  color: #7c4f13;
+  border-color: rgba(138, 90, 26, 0.25);
+}
+
+.mka-dl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.mka-dl-kv {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-soft, #f4efe3);
+  border: 1px solid var(--border, #dfd5c0);
+  min-width: 0;
+}
+
+.mka-dl-k {
+  display: block;
+  font-size: 11px;
+  color: var(--muted, #6a5b48);
+  margin-bottom: 2px;
+}
+
+.mka-dl-v {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink, #2c241b);
+  overflow-wrap: anywhere;
+}
+
+.mka-dl-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #dfd5c0);
+  background: var(--card, #fbf8f1);
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--muted, #4f4335);
+}
+
+.mka-dl-note.is-warn {
+  background: #fdf6e8;
+  border-color: #e4cfa3;
+  color: #6b4512;
+}
+
+.mka-dl-note.is-ok {
+  background: #eef6f4;
+  border-color: #b7d7d2;
+  color: #0f4c45;
+}
+
+.mka-dl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mka-dl-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--pri, #0f4c45);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mka-dl-btn-primary:hover {
+  background: #0b3a35;
+}
+
+.mka-dl-btn-primary[aria-disabled="true"],
+.mka-dl-btn-primary:disabled {
+  background: #847c6e;
+  color: #ffffff;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.mka-dl-btn-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #cfc3ab);
+  background: var(--card, #fffdf8);
+  color: var(--ink, #2c241b);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mka-dl-btn-sec:hover {
+  background: var(--bg-soft, #f1ecdf);
+}
+
+.mka-dl-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  direction: ltr;
+  text-align: left;
+  word-break: break-all;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg-soft, #f1ecdf);
+  border: 1px solid var(--border, #dfd5c0);
+  color: var(--muted, #4f4335);
+}
+
+.mka-dl-steps {
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 12.5px;
+  color: var(--muted, #4f4335);
+  line-height: 1.8;
+}
+
+.mka-dl-steps code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-soft, #eee6d4);
+  color: var(--ink, #2c241b);
+}
+
+.mka-dl-progress {
+  display: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e6dcc7;
+  overflow: hidden;
+}
+
+.mka-dl-progress.is-on {
+  display: block;
+}
+
+.mka-dl-progress > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--pri, #0f4c45);
+  transition: width 0.15s ease;
+}
+
+.mka-dl-prog-txt {
+  font-size: 12px;
+  color: var(--muted, #5a4d3c);
+}
+
+.mka-dl-home-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #dfd5c0);
+  background: var(--card, #fbf8f1);
+  color: var(--ink, #2c241b);
+  font-size: 13px;
+}
+
+.mka-dl-home-entry-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mka-dl-home-entry-title {
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.mka-dl-home-entry-sub {
+  font-size: 12px;
+  color: var(--muted, #5a4d3c);
+}
+
+/* Dark theme harmony */
+:root[data-theme="dark"] .mka-dl-note.is-warn,
+body.dark .mka-dl-note.is-warn {
+  background: rgba(180, 125, 40, 0.16);
+  border-color: rgba(215, 165, 80, 0.35);
+  color: #f0cf8b;
+}
+
+:root[data-theme="dark"] .mka-dl-note.is-ok,
+body.dark .mka-dl-note.is-ok {
+  background: rgba(34, 132, 118, 0.18);
+  border-color: rgba(82, 180, 165, 0.35);
+  color: #a4e3d7;
+}
+
+:root[data-theme="dark"] .mka-dl-status.is-missing,
+body.dark .mka-dl-status.is-missing {
+  background: rgba(180, 125, 40, 0.18);
+  color: #f0cf8b;
+  border-color: rgba(215, 165, 80, 0.35);
+}
+
+@media (max-width: 600px) {
+  .mka-dl-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mka-dl-actions > * {
+    width: 100%;
+  }
+  .mka-dl-home-entry > button {
+    width: 100%;
+  }
+}

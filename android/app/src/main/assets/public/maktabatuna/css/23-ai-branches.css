@@ -1,0 +1,573 @@
+/* =====================================================================
+   مكتبتنا — أنماط الفروع الثمانية وأدوات الذكاء الاصطناعي المحلي
+   متوافقة مع ألوان مكتبتنا ووضع RTL والفاتح/الداكن/السيبيا (360px+)
+   ===================================================================== */
+
+.aib-hidden,
+.aib-panel [hidden],
+.aib-dialog [hidden],
+.aib-strip [hidden] {
+  display: none !important;
+}
+
+/* ---------- Reader Toolbar Entry & Slide-Over Drawer ---------- */
+.aib-reader-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--acc);
+  background: color-mix(in srgb, var(--acc) 10%, var(--panel));
+  color: var(--acc);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.aib-reader-btn:hover {
+  background: var(--acc);
+  color: var(--acc-ink, #fff);
+}
+
+.aib-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 940;
+}
+
+.aib-panel {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: min(410px, 94vw);
+  background: var(--panel);
+  color: var(--ink);
+  border-inline-end: 1px solid var(--line);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.aib-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.aib-panel-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.aib-panel-sub {
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: 2px;
+}
+
+.aib-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aib-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aib-scope-btn {
+  padding: 5px 10px;
+  font-size: 12.2px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.aib-scope-btn.is-active {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--acc-ink, #fff);
+  font-weight: 700;
+}
+
+.aib-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aib-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+
+.aib-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.aib-tool-btn {
+  text-align: start;
+  padding: 8px 10px;
+  font-size: 12.6px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.aib-tool-btn:hover {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 8%, var(--panel));
+}
+
+.aib-ask-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.aib-ask-row {
+  display: flex;
+  gap: 6px;
+}
+
+.aib-ask-row input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+/* ---------- Result / Learning / Quiz Dialog ---------- */
+.aib-dialog {
+  width: min(760px, 95vw);
+  max-height: 88vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+}
+
+.aib-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.aib-dlg-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+}
+
+.aib-dlg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.aib-dlg-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.aib-mode-line {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--acc);
+  margin-top: 3px;
+}
+
+.aib-mode-line.is-det {
+  color: var(--gold, #8a6418);
+}
+
+.aib-dlg-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aib-output-box {
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  white-space: pre-wrap;
+  line-height: 1.85;
+  font-size: 14px;
+}
+
+.aib-sources-box {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border-inline-start: 3px solid var(--gold);
+  background: var(--panel2);
+  font-size: 12.6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aib-source-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.aib-source-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.aib-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.aib-action-bar button {
+  padding: 6px 10px;
+  font-size: 12.4px;
+}
+
+.aib-followup-row {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 12px;
+  background: var(--panel2);
+}
+
+.aib-followup-row input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+/* ---------- Library Search Intelligence Strip ---------- */
+.aib-strip {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aib-strip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.aib-strip-lbl {
+  font-size: 12.2px;
+  font-weight: 700;
+  color: var(--acc);
+  margin-inline-end: 4px;
+}
+
+.aib-strip button {
+  padding: 5px 10px;
+  font-size: 12.2px;
+}
+
+.aib-strip-out {
+  font-size: 12.6px;
+  line-height: 1.65;
+  color: var(--ink);
+  border-top: 1px dashed var(--line);
+  padding-top: 6px;
+}
+
+/* ---------- Flashcards (SM-2) & Quiz Cards ---------- */
+.aib-card-face {
+  padding: 18px 16px;
+  min-height: 130px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 15px;
+  line-height: 1.8;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.aib-card-face.is-back {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 7%, var(--panel));
+}
+
+.aib-srs-btns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.aib-quiz-q {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aib-quiz-opt {
+  text-align: start;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.aib-quiz-opt.is-picked {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 10%, var(--panel));
+  font-weight: 700;
+}
+
+.aib-quiz-opt.is-right {
+  border-color: #15803d;
+  background: color-mix(in srgb, #15803d 12%, var(--panel));
+}
+
+.aib-quiz-opt.is-wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--panel));
+}
+
+.aib-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.aib-stat-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.aib-stat-lbl {
+  font-size: 11.6px;
+  color: var(--mute);
+}
+
+.aib-stat-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.aib-audio-script {
+  width: 100%;
+  min-height: 150px;
+  font-size: 13.8px;
+  line-height: 1.85;
+}
+
+.aib-tools-ws {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aib-book-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Learning Studio Tabs, Card CRUD & Quiz History ---------- */
+.aib-studio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.aib-studio-tab {
+  padding: 6px 12px;
+  font-size: 12.6px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.aib-studio-tab.is-active {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--acc-ink, #fff);
+}
+
+.aib-filter-bar {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.aib-filter-bar input,
+.aib-filter-bar select {
+  min-width: 0;
+  font-size: 12.6px;
+}
+
+.aib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aib-item-card {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aib-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.aib-item-title {
+  font-weight: 700;
+  font-size: 13.4px;
+  color: var(--ink);
+}
+
+.aib-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.aib-item-actions button {
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.aib-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aib-edit-form textarea,
+.aib-edit-form select {
+  width: 100%;
+  font-size: 12.8px;
+}
+
+.aib-range-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  font-size: 12.4px;
+}
+
+.aib-range-bar input[type="number"] {
+  width: 78px;
+  font-size: 12.4px;
+}
+
+.aib-coverage-note {
+  font-size: 12px;
+  color: var(--mute);
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px dashed var(--line);
+  background: var(--panel2);
+}
+
+@media (max-width: 600px) {
+  .aib-filter-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .aib-tool-grid {
+    grid-template-columns: 1fr;
+  }
+  .aib-srs-btns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aib-filter-bar {
+    grid-template-columns: 1fr;
+  }
+}

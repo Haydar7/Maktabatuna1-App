@@ -1,0 +1,265 @@
+/* =========================================================================
+ * «مكتبتنا» — تنسيقات مستودع الخطوط الموحد، بطاقات الثيمات المضغوطة،
+ *            وإحصاءات المستخدم القابلة للطي
+ * ========================================================================= */
+
+/* --- 1) مستودع الخطوط الموحد وتنزيل الخطوط العربية --- */
+.mfh-root{display:flex;flex-direction:column;gap:14px}
+.mfh-block{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.mfh-block h4{margin:0;font-size:14px;font-weight:800;color:var(--ink)}
+.mfh-sub{margin:0;line-height:1.6}
+.mfh-msg{min-height:18px;line-height:1.5}
+.mfh-msg.ok{color:var(--ok,#18794e);font-weight:700}
+.mfh-msg.err{color:var(--danger,#b8322a);font-weight:700}
+.mfh-preview-card{
+  background:var(--panel);
+  border:1px solid var(--acc);
+  border-radius:12px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.mfh-sample{
+  font-size:21px;
+  line-height:1.9;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--reader,var(--panel2));
+  color:var(--rink,var(--ink));
+  border:1px solid var(--line);
+}
+.mfh-label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
+.mfh-name-in{width:100%}
+.mfh-font-list{display:flex;flex-direction:column;gap:8px}
+.mfh-font-item{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:9px 11px;
+}
+.mfh-item-info{min-width:180px;flex:1;display:flex;flex-direction:column;gap:2px}
+.mfh-mini-sample{font-size:15px;color:var(--ink);opacity:.9;line-height:1.7}
+.mfh-item-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mfh-catalog-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));
+  gap:9px;
+}
+.mfh-cat-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 11px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.mfh-cat-card.installed{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.mfh-cat-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mfh-cat-head b{font-size:13.5px;color:var(--ink)}
+.mfh-cat-size{
+  font-size:11px;
+  font-weight:700;
+  color:var(--acc);
+  background:color-mix(in srgb,var(--acc) 12%,var(--panel2));
+  padding:2px 7px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.mfh-cat-sample{
+  font-size:16px;
+  line-height:1.8;
+  color:var(--ink);
+  background:var(--panel2);
+  border-radius:8px;
+  padding:5px 9px;
+}
+.mfh-cat-status{font-size:11.5px;min-height:16px}
+.mfh-prog{
+  height:5px;
+  border-radius:99px;
+  background:var(--panel2);
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+.mfh-prog i{
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--acc);
+  transition:width .18s ease;
+}
+dialog.mfh-dialog{
+  max-width:min(760px,95vw);
+  width:100%;
+  max-height:88vh;
+  padding:0;
+  overflow:hidden;
+  background:var(--panel);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+dialog.mfh-dialog .dlg-head{
+  padding:12px 16px;
+  border-bottom:1px solid var(--line);
+  background:var(--panel);
+}
+dialog.mfh-dialog .mfh-dlg-body{
+  padding:14px 16px;
+  max-height:calc(88vh - 60px);
+  overflow-y:auto;
+}
+
+/* --- 2) قسم إحصاءات وبيانات المستخدم القابل للطي (مغلق افتراضياً) --- */
+.alb-stats-accordion{padding:0!important;overflow:hidden}
+.alb-stats-toggle{
+  width:100%!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  padding:13px 15px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:var(--ink)!important;
+  text-align:start!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  box-shadow:none!important;
+}
+.alb-stats-toggle:hover{background:var(--panel2)!important}
+.alb-stats-chev{
+  width:18px;height:18px;flex:0 0 18px;
+  transition:transform .22s ease;
+  color:var(--mute);
+}
+.alb-stats-toggle[aria-expanded="true"] .alb-stats-chev{transform:rotate(180deg);color:var(--acc)}
+.alb-stats-body{
+  display:grid;
+  grid-template-rows:0fr;
+  transition:grid-template-rows .24s ease;
+}
+.alb-stats-accordion.is-open .alb-stats-body{grid-template-rows:1fr}
+.alb-stats-inner{overflow:hidden;padding:0 15px}
+.alb-stats-accordion.is-open .alb-stats-inner{padding:2px 15px 15px}
+
+/* --- 3) شرائح الثيمات المضغوطة (بدلاً من البطاقات الكبيرة) --- */
+.alb-theme-grid.alb-theme-chips{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(156px,1fr))!important;
+  gap:7px!important;
+  margin-top:8px!important;
+}
+@media (max-width:520px){
+  .alb-theme-grid.alb-theme-chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+.alb-theme-chip{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:38px!important;
+  padding:6px 10px!important;
+  border-radius:12px!important;
+  border:1px solid var(--line)!important;
+  background:var(--panel2)!important;
+  color:var(--ink)!important;
+  font-size:12.5px!important;
+  font-weight:700!important;
+  text-align:start!important;
+  box-shadow:none!important;
+  transition:border-color .16s ease,background-color .16s ease!important;
+}
+.alb-theme-chip:hover{border-color:var(--acc)!important}
+.alb-theme-chip.active{
+  border-color:var(--acc)!important;
+  background:color-mix(in srgb,var(--acc) 12%,var(--panel))!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 18%,transparent)!important;
+}
+.alb-tc-dots{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}
+.alb-tc-dot{
+  width:10px;height:10px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.14);
+  display:inline-block;
+}
+.alb-tc-name{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;
+}
+
+/* --- 4) إصلاح عام للقوائم المنسدلة ومنع الخلفيات السوداء --- */
+select, select option, select optgroup{
+  background-color:var(--panel);
+  color:var(--ink);
+}
+dialog{
+  background-color:var(--panel)!important;
+  color:var(--ink)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#albSelectMenu{
+  background-color:var(--panel)!important;
+  color:var(--ink)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.book-menu-pop{
+  background-color:var(--panel)!important;
+  color:var(--ink)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+:where(button,input,select,textarea,a,[tabindex]):focus-visible{
+  outline:2px solid var(--acc)!important;
+  outline-offset:2px!important;
+}
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible),
+button:focus:not(:focus-visible){
+  outline:none!important;
+}
+
+/* --- 5) توحيد إخفاء الأغلفة في كل مواضع التطبيق --- */
+body.alb-hide-cover #bookList .book .book-cover-slot,
+body.alb-hide-cover #readerHub .book-cover-slot,
+body.alb-hide-cover #v-home .hd-book-cover,
+body.alb-hide-cover .hit .hit-cover,
+body.alb-hide-cover .hit .book-cover-slot{
+  display:none!important;
+}
+
+/* --- 6) ترتيب مساحة #readerHub («كتب أقرأها» و«علاماتي») بنفس بطاقات كتبي العرضية الناعمة --- */
+#readerHub .rh-tabs{
+  margin-bottom:12px!important;
+}
+#readerHub .rh-item{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.alb-density-compact #readerHub .rh-item{
+  padding:max(5px,calc(var(--alb-pad,11px) * 0.65)) 10px!important;
+  min-height:66px!important;
+  gap:9px!important;
+}
+body.alb-hide-author #readerHub .rh-item .bm-author{display:none!important}
+body.alb-hide-pages #readerHub .rh-item .bm-pages{display:none!important}
+body.alb-hide-progress #readerHub .rh-item .book-progress{display:none!important}
+#drawTextFontSel{
+  max-width:150px;
+}
